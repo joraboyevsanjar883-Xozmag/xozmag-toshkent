@@ -1,0 +1,96 @@
+# Xozmag Toshkent — Telegram Mini App do'kon
+
+Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'kon.
+
+| Fayl | Nima |
+|---|---|
+| `index.html` | Mijozlar uchun Mini App: katalog, qidiruv, savat, buyurtma, "Buyurtmalarim" |
+| `admin.html` | Admin panel: mahsulotlar (rasm bilan), kategoriyalar, buyurtmalar va statuslar |
+| `config.js` | Do'kon nomi, telefon, Supabase manzili va ochiq kaliti |
+| `supabase/schema.sql` | Baza jadvallari, xavfsizlik qoidalari, rasm saqlash joyi |
+| `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
+
+**Ishlash tartibi:** mijoz botda "🛒 Do'konni ochish" tugmasini bosadi → katalogdan tanlaydi → buyurtma beradi → sizga Telegram'da xabar keladi → admin panelda statusni o'zgartirasiz → mijozga avtomatik xabar boradi.
+
+> `config.js` bo'sh bo'lsa, `index.html` **DEMO rejimida** ochiladi (namuna mahsulotlar bilan). Dizaynni darrov ko'rish uchun qulay.
+
+---
+
+## O'rnatish (taxminan 30–40 daqiqa, hammasi bepul)
+
+### 1. GitHub — saytni joylash
+1. GitHub'da yangi repo yarating: **`xozmag-toshkent`** (Public).
+2. Shu papkadagi barcha fayllarni repo'ga yuklang (*Add file → Upload files*).
+3. *Settings → Pages → Source: Deploy from a branch → `main` / `(root)`* → **Save**.
+4. 1–2 daqiqadan keyin sayt ochiladi:
+   `https://SIZNING-LOGIN.github.io/xozmag-toshkent/`
+   Admin panel: `https://SIZNING-LOGIN.github.io/xozmag-toshkent/admin.html`
+
+### 2. Telegram bot
+1. [@BotFather](https://t.me/BotFather) → `/newbot` → nom: `Xozmag Toshkent`, username masalan `xozmag_toshkent_bot`.
+2. Bergan **tokenni** saqlab qo'ying (hech kimga bermang).
+3. `/mybots` → botingiz → *Bot Settings → Menu Button* → 1-qadamdagi sayt manzilini yuboring, tugma nomi: `Do'kon`.
+
+### 3. Supabase — baza
+1. [supabase.com](https://supabase.com) da ro'yxatdan o'ting → **New project** (region: Frankfurt yoki eng yaqini).
+2. *SQL Editor → New query* → `supabase/schema.sql` ichidagini to'liq nusxalab qo'ying → **Run**.
+3. *Project Settings → API* (yoki *API Keys*) dan ikkita qiymatni oling va `config.js` ga yozing:
+   - `SUPABASE_URL` — `https://xxxx.supabase.co`
+   - `SUPABASE_ANON_KEY` — **anon public** (yoki **publishable**) kalit.
+   ⚠️ `service_role` / `secret` kalitni hech qachon `config.js` ga qo'ymang!
+4. `config.js` dagi telefon va olib ketish manzilini ham to'ldiring, so'ng GitHub'ga qayta yuklang.
+
+### 4. Admin akkaunt
+1. Supabase → *Authentication → Users → Add user → Create new user* → email va parol kiriting, **Auto Confirm** belgilang.
+2. `admin.html` ni oching va shu email/parol bilan kiring. "Ruxsat yo'q" chiqadi va pastida bitta SQL qator ko'rsatiladi. Uni nusxalab *SQL Editor* da **Run** qiling.
+3. Sahifani yangilang. Endi mahsulot qo'shishingiz mumkin.
+
+### 5. Server funksiyalari (buyurtma qabul qilish uchun shart)
+Kompyuteringizda [Node.js](https://nodejs.org) o'rnatilgan bo'lsin. Repo papkasida terminal oching:
+
+```bash
+npx supabase login
+npx supabase link --project-ref XXXX        # XXXX = Supabase URL dagi qism (https://XXXX.supabase.co)
+
+npx supabase secrets set \
+  TELEGRAM_BOT_TOKEN="123456:ABC..." \
+  WEBAPP_URL="https://SIZNING-LOGIN.github.io/xozmag-toshkent/" \
+  WEBHOOK_SECRET="istalgan-uzun-maxfiy-soz-123" \
+  SHOP_NAME="Xozmag Toshkent"
+
+npx supabase functions deploy create-order --no-verify-jwt
+npx supabase functions deploy my-orders    --no-verify-jwt
+npx supabase functions deploy order-status --no-verify-jwt
+npx supabase functions deploy bot-webhook  --no-verify-jwt
+```
+
+### 6. Botni serverga ulash (webhook)
+Brauzerda quyidagi manzilni oching (o'z qiymatlaringizni qo'ying):
+```
+https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/functions/v1/bot-webhook&secret_token=<WEBHOOK_SECRET>
+```
+`"ok":true` chiqsa tayyor. Endi botga `/start` yozsangiz, "🛒 Do'konni ochish" tugmasi chiqadi.
+
+### 7. Buyurtma xabarlari qayerga kelsin
+1. Botga `/id` yozing. U sizning chat ID'ingizni yuboradi.
+   *Bir nechta xodim bo'lsa:* guruh oching, botni qo'shing, guruhda `/id` yozing (ID minus bilan boshlanadi).
+2. Uni sozlamaga qo'shing:
+   ```bash
+   npx supabase secrets set ADMIN_CHAT_ID="123456789"
+   ```
+
+✅ Tayyor! Botni ochib, sinov buyurtmasi bering.
+
+---
+
+## Kundalik ish
+- **Mahsulot qo'shish:** `admin.html` → Mahsulotlar → *+ Mahsulot qo'shish*. Rasm telefondan ham yuklanadi, avtomatik kichraytiriladi.
+- **Chegirma:** "Eski narx" ga avvalgi narxni yozing. Katalogda `−17%` belgisi chiqadi.
+- **Qoldiq:** son yozsangiz, har buyurtmada avtomatik kamayadi, 0 bo'lsa "Tugagan" deb ko'rsatiladi. Bo'sh qoldirsangiz, cheklanmagan bo'ladi.
+- **Bekor qilish:** buyurtma "Bekor qilindi" bo'lsa, mahsulotlar omborga qaytadi.
+- **Vaqtincha yashirish:** mahsulotdan "Sotuvda" belgisini olib tashlang.
+
+## Xavfsizlik
+- Narx va jami summa **serverda, bazadagi narxdan** hisoblanadi. Mijoz brauzerda narxni o'zgartira olmaydi.
+- Har bir buyurtma Telegram imzosi (`initData`) bilan tekshiriladi. Buyurtmani faqat bot orqali ochilgan ilovadan berish mumkin.
+- Buyurtmalar va mijoz ma'lumotlarini faqat `admins` jadvalidagi foydalanuvchilar ko'radi.

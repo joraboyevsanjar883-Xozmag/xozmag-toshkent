@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin — Xozmag Toshkent</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#16181d; --hint:#7b808a; --line:#e6e8ec; --acc:#e8590c; --acc2:#fff4ec;
+    --ok:#2b8a3e; --bad:#e03131; --r:12px; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:9px; padding:8px 14px; background:var(--line); color:var(--text); }
+  button.pri { background:var(--acc); color:#fff; font-weight:600; }
+  button.ghost { background:none; color:var(--hint); padding:6px 8px; }
+  button.danger { background:#fff0f0; color:var(--bad); }
+  input, select, textarea { font:inherit; border:1px solid var(--line); border-radius:9px; padding:9px 11px; width:100%; background:#fff; color:var(--text); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--acc); }
+  label { display:block; font-size:12.5px; color:var(--hint); margin:10px 0 4px; }
+  .hidden { display:none !important; }
+  .wrap { max-width:1100px; margin:0 auto; padding:18px; }
+  .login { max-width:360px; margin:12vh auto; background:var(--card); border-radius:16px; padding:26px; box-shadow:0 2px 14px rgba(0,0,0,.06); }
+  .login h1 { margin:0 0 4px; font-size:21px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .top h1 { font-size:20px; margin:0; }
+  .tabs { display:flex; gap:6px; background:var(--card); padding:5px; border-radius:var(--r); width:max-content; max-width:100%; overflow-x:auto; }
+  .tabs button { background:none; white-space:nowrap; }
+  .tabs button.active { background:var(--acc2); color:var(--acc); font-weight:600; }
+  .card { background:var(--card); border-radius:var(--r); padding:14px 16px; margin-bottom:12px; }
+  .toolbar { display:flex; gap:8px; margin:14px 0; flex-wrap:wrap; align-items:center; }
+  .toolbar input, .toolbar select { width:auto; min-width:180px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0; }
+  .stat { background:var(--card); border-radius:var(--r); padding:12px 14px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { color:var(--hint); font-size:12.5px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:var(--r); overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:var(--hint); font-weight:600; background:#fafbfc; }
+  tr:last-child td { border-bottom:0; }
+  .thumb { width:44px; height:44px; border-radius:8px; background:var(--bg); object-fit:cover; display:grid; place-items:center; font-size:20px; }
+  .muted { color:var(--hint); font-size:12.5px; }
+  .pill { display:inline-block; font-size:12px; padding:3px 9px; border-radius:20px; background:var(--bg); white-space:nowrap; }
+  .pill.new { background:#e7f5ff; color:#1971c2; } .pill.confirmed { background:#ebfbee; color:var(--ok); }
+  .pill.delivering { background:#fff4e6; color:#d9480f; } .pill.done { background:#f1f3f5; color:#495057; }
+  .pill.cancelled { background:#fff0f0; color:var(--bad); }
+  .order-head { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
+  .order ul { margin:8px 0; padding-left:18px; }
+  .order .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:4px 16px; font-size:13.5px; }
+  .order select { width:auto; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:flex-start; justify-content:center; padding:5vh 12px; overflow-y:auto; z-index:50; }
+  .modal { background:var(--card); border-radius:16px; padding:20px; width:100%; max-width:520px; }
+  .modal h2 { margin:0 0 6px; font-size:18px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .imgbox { display:flex; gap:12px; align-items:center; }
+  .imgbox img, .imgbox .ph { width:84px; height:84px; border-radius:10px; object-fit:cover; background:var(--bg); display:grid; place-items:center; font-size:30px; flex:none; }
+  .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+  .err { color:var(--bad); font-size:13px; margin-top:10px; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:20px; z-index:99; }
+  .switch { display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--text); font-size:14px; }
+  .switch input { width:auto; }
+  code { background:var(--bg); padding:2px 6px; border-radius:6px; font-size:12.5px; word-break:break-all; }
+  @media (max-width:640px) { .hide-sm { display:none; } .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- KIRISH -->
+<div id="loginView" class="login hidden">
+  <h1>Admin panel</h1>
+  <div class="muted" id="loginShop">Xozmag Toshkent</div>
+  <form id="loginForm">
+    <label>Email</label><input id="lEmail" type="email" required autocomplete="username">
+    <label>Parol</label><input id="lPass" type="password" required autocomplete="current-password">
+    <div id="lErr" class="err hidden"></div>
+    <button class="pri" style="width:100%;margin-top:16px;padding:11px">Kirish</button>
+  </form>
+</div>
+
+<div id="noConfig" class="login hidden">
+  <h1>Sozlama kerak</h1>
+  <p class="muted">config.js faylida <b>SUPABASE_URL</b> va <b>SUPABASE_ANON_KEY</b> to'ldirilmagan. README dagi qadamlarni bajaring.</p>
+</div>
+
+<div id="notAdmin" class="login hidden">
+  <h1>Ruxsat yo'q</h1>
+  <p class="muted">Bu akkaunt admin emas. Supabase &gt; SQL Editor da quyidagini bajaring:</p>
+  <p><code id="adminSql"></code></p>
+  <button id="logout2">Chiqish</button>
+</div>
+
+<!-- ASOSIY -->
+<div id="appView" class="wrap hidden">
+  <div class="top">
+    <h1 id="title">Xozmag Toshkent</h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="muted hide-sm" id="who"></span>
+      <button id="logout" class="ghost">Chiqish</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button data-tab="orders" class="active">🧾 Buyurtmalar <span id="newCount"></span></button>
+    <button data-tab="products">📦 Mahsulotlar</button>
+    <button data-tab="categories">🗂 Kategoriyalar</button>
+  </div>
+
+  <!-- Buyurtmalar -->
+  <section id="tab-orders">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <select id="oStatus">
+        <option value="">Barcha statuslar</option>
+        <option value="new">🆕 Yangi</option><option value="confirmed">✅ Tasdiqlandi</option>
+        <option value="delivering">🚚 Yo'lda</option><option value="done">📦 Yetkazildi</option>
+        <option value="cancelled">❌ Bekor qilindi</option>
+      </select>
+      <input id="oSearch" placeholder="Ism, telefon yoki #raqam">
+      <button id="oRefresh">↻ Yangilash</button>
+    </div>
+    <div id="ordersList"></div>
+  </section>
+
+  <!-- Mahsulotlar -->
+  <section id="tab-products" class="hidden">
+    <div class="toolbar">
+      <button class="pri" id="addProduct">+ Mahsulot qo'shish</button>
+      <input id="pSearch" placeholder="Qidirish">
+      <select id="pCat"></select>
+    </div>
+    <table>
+      <thead><tr><th></th><th>Nomi</th><th class="hide-sm">Kategoriya</th><th>Narx</th><th>Qoldiq</th><th class="hide-sm">Holat</th><th></th></tr></thead>
+      <tbody id="productsBody"></tbody>
+    </table>
+  </section>
+
+  <!-- Kategoriyalar -->
+  <section id="tab-categories" class="hidden">
+    <div class="toolbar"><button class="pri" id="addCat">+ Kategoriya qo'shish</button></div>
+    <table>
+      <thead><tr><th>Belgi</th><th>Nomi</th><th>Tartib</th><th>Mahsulotlar</th><th></th></tr></thead>
+      <tbody id="catsBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+(() => {
+  const CFG = window.APP_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const fmt = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+  const STATUS = { new:"🆕 Yangi", confirmed:"✅ Tasdiqlandi", delivering:"🚚 Yo'lda", done:"📦 Yetkazildi", cancelled:"❌ Bekor qilindi" };
+  const toast = (m) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
+  const show = (id) => ["loginView","noConfig","notAdmin","appView"].forEach((v) => $(v).classList.toggle("hidden", v !== id));
+
+  $("title").textContent = $("loginShop").textContent = CFG.SHOP_NAME || "Xozmag Toshkent";
+  if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) { show("noConfig"); return; }
+
+  const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  const S = { cats: [], products: [], orders: [], session: null, tab: "orders" };
+
+  // ---------- Kirish ----------
+  async function start() {
+    const { data } = await sb.auth.getSession();
+    S.session = data.session;
+    if (!S.session) return show("loginView");
+    const { data: adm } = await sb.from("admins").select("user_id").eq("user_id", S.session.user.id).maybeSingle();
+    if (!adm) {
+      $("adminSql").textContent = `insert into public.admins (user_id) values ('${S.session.user.id}');`;
+      return show("notAdmin");
+    }
+    $("who").textContent = S.session.user.email;
+    show("appView");
+    await loadCats();
+    await Promise.all([loadOrders(), loadProducts()]);
+    setInterval(() => { if (S.tab === "orders" && !document.hidden) loadOrders(true); }, 30000);
+  }
+
+  $("loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    $("lErr").classList.add("hidden");
+    const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+    if (error) { $("lErr").textContent = "Email yoki parol noto'g'ri"; $("lErr").classList.remove("hidden"); return; }
+    start();
+  };
+  const logout = async () => { await sb.auth.signOut(); location.reload(); };
+  $("logout").onclick = logout; $("logout2").onclick = logout;
+
+  // ---------- Tablar ----------
+  document.querySelector(".tabs").onclick = (e) => {
+    const b = e.target.closest("[data-tab]"); if (!b) return;
+    S.tab = b.dataset.tab;
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    ["orders","products","categories"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== S.tab));
+    if (S.tab === "orders") loadOrders();
+  };
+
+  // ---------- Buyurtmalar ----------
+  let lastNewIds = null;
+  async function loadOrders(silent) {
+    const { data, error } = await sb.from("orders")
+      .select("*, order_items(name, price, unit, qty)")
+      .order("created_at", { ascending: false }).limit(300);
+    if (error) return toast("Buyurtmalarni yuklab bo'lmadi");
+    const newIds = data.filter((o) => o.status === "new").map((o) => o.id);
+    if (silent && lastNewIds && newIds.some((id) => !lastNewIds.includes(id))) toast("🛒 Yangi buyurtma keldi!");
+    lastNewIds = newIds;
+    S.orders = data;
+    renderOrders();
+  }
+
+  function renderOrders() {
+    const st = $("oStatus").value, q = $("oSearch").value.trim().toLowerCase().replace(/^#/, "");
+    const today = new Date().toDateString();
+    const todays = S.orders.filter((o) => new Date(o.created_at).toDateString() === today && o.status !== "cancelled");
+    const nNew = S.orders.filter((o) => o.status === "new").length;
+    $("newCount").textContent = nNew ? `(${nNew})` : "";
+    $("stats").innerHTML = `
+      <div class="stat"><b>${nNew}</b><span>Yangi buyurtmalar</span></div>
+      <div class="stat"><b>${todays.length}</b><span>Bugungi buyurtmalar</span></div>
+      <div class="stat"><b>${fmt(todays.reduce((s, o) => s + Number(o.total), 0))}</b><span>Bugungi summa</span></div>
+      <div class="stat"><b>${S.orders.filter((o) => o.status === "delivering").length}</b><span>Yo'lda</span></div>`;
+
+    const list = S.orders.filter((o) => (!st || o.status === st) &&
+      (!q || String(o.id) === q || (o.customer_name || "").toLowerCase().includes(q) || (o.phone || "").includes(q)));
+    if (!list.length) { $("ordersList").innerHTML = `<div class="card muted">Buyurtmalar yo'q</div>`; return; }
+
+    $("ordersList").innerHTML = list.map((o) => `
+      <div class="card order">
+        <div class="order-head">
+          <div><b>#${o.id}</b> <span class="pill ${o.status}">${STATUS[o.status]}</span>
+            <span class="muted">· ${new Date(o.created_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}</span></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <b>${fmt(o.total)}</b>
+            <select data-status="${o.id}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === o.status ? "selected" : ""}>${v}</option>`).join("")}</select>
+          </div>
+        </div>
+        <ul>${o.order_items.map((i) => `<li>${esc(i.name)} — ${i.qty} ${esc(i.unit || "")} × ${fmt(i.price)} = <b>${fmt(i.qty * i.price)}</b></li>`).join("")}</ul>
+        <div class="meta">
+          <div>👤 ${esc(o.customer_name)} ${o.tg_username ? `<a href="https://t.me/${esc(o.tg_username)}" target="_blank">@${esc(o.tg_username)}</a>` : ""}</div>
+          <div>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+          <div>${o.delivery_type === "pickup" ? "🏪 O'zi olib ketadi" : "📍 " + esc(o.address)}</div>
+          ${o.comment ? `<div>💬 ${esc(o.comment)}</div>` : ""}
+        </div>
+      </div>`).join("");
+  }
+
+  $("ordersList").addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-status]"); if (!sel) return;
+    const id = Number(sel.dataset.status), status = sel.value;
+    if (status === "cancelled" && !confirm(`#${id} buyurtmani bekor qilasizmi? Mahsulotlar omborga qaytariladi.`)) { renderOrders(); return; }
+    sel.disabled = true;
+    try {
+      const { data: s } = await sb.auth.getSession();
+      const r = await fetch(`${CFG.SUPABASE_URL}/functions/v1/order-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}`, "x-user-token": s.session.access_token },
+        body: JSON.stringify({ order_id: id, status }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Xatolik");
+      toast("Status yangilandi, mijozga xabar yuborildi");
+    } catch (err) {
+      // Edge function o'rnatilmagan bo'lsa — to'g'ridan-to'g'ri yangilaymiz (mijozga xabar ketmaydi)
+      const { error } = await sb.from("orders").update({ status }).eq("id", id);
+      if (error) toast("Saqlab bo'lmadi: " + err.message);
+      else toast("Status yangilandi (mijozga xabar yuborilmadi)");
+    }
+    await loadOrders();
+    if (status === "cancelled") loadProducts();
+  });
+  $("oStatus").onchange = renderOrders;
+  $("oSearch").oninput = renderOrders;
+  $("oRefresh").onclick = () => loadOrders();
+
+  // ---------- Kategoriyalar ----------
+  async function loadCats() {
+    const { data } = await sb.from("categories").select("*").order("sort").order("id");
+    S.cats = data || [];
+    $("pCat").innerHTML = `<option value="">Barcha kategoriyalar</option>` + S.cats.map((c) => `<option value="${c.id}">${esc(c.icon)} ${esc(c.name)}</option>`).join("");
+    renderCats();
+  }
+  function renderCats() {
+    $("catsBody").innerHTML = S.cats.map((c) => `
+      <tr><td style="font-size:22px">${esc(c.icon)}</td><td>${esc(c.name)}</td><td>${c.sort}</td>
+      <td>${S.products.filter((p) => p.category_id === c.id).length}</td>
+      <td style="text-align:right"><button class="ghost" data-ecat="${c.id}">✏️</button><button class="ghost" data-dcat="${c.id}">🗑</button></td></tr>`).join("")
+      || `<tr><td colspan="5" class="muted">Kategoriyalar yo'q</td></tr>`;
+  }
+  $("addCat").onclick = () => catModal();
+  $("catsBody").onclick = async (e) => {
+    const ed = e.target.closest("[data-ecat]"), del = e.target.closest("[data-dcat]");
+    if (ed) catModal(S.cats.find((c) => c.id == ed.dataset.ecat));
+    if (del) {
+      const c = S.cats.find((x) => x.id == del.dataset.dcat);
+      if (!confirm(`"${c.name}" kategoriyasini o'chirasizmi? Undagi mahsulotlar kategoriyasiz qoladi.`)) return;
+      const { error } = await sb.from("categories").delete().eq("id", c.id);
+      if (error) return toast(error.message);
+      await loadCats(); await loadProducts();
+    }
+  };
+  function catModal(c = {}) {
+    modal(`<h2>${c.id ? "Kategoriyani tahrirlash" : "Yangi kategoriya"}</h2>
+      <div class="grid2"><div><label>Belgi (emoji)</label><input id="cIcon" value="${esc(c.icon || "📦")}"></div>
+      <div><label>Tartib raqami</label><input id="cSort" type="number" value="${c.sort ?? S.cats.length + 1}"></div></div>
+      <label>Nomi</label><input id="cName" value="${esc(c.name || "")}">
+      <div id="mErr" class="err hidden"></div>
+      <div class="actions"><button data-cancel>Bekor</button><button class="pri" id="cSave">Saqlash</button></div>`);
+    $("cSave").onclick = async () => {
+      const row = { name: $("cName").value.trim(), icon: $("cIcon").value.trim() || "📦", sort: Number($("cSort").value) || 0 };
+      if (!row.name) return mErr("Nomini kiriting");
+      const { error } = c.id ? await sb.from("categories").update(row).eq("id", c.id) : await sb.from("categories").insert(row);
+      if (error) return mErr(error.message);
+      closeModal(); await loadCats(); renderProducts();
+    };
+  }
+
+  // ---------- Mahsulotlar ----------
+  async function loadProducts() {
+    const { data, error } = await sb.from("products").select("*").order("id", { ascending: false });
+    if (error) return toast("Mahsulotlarni yuklab bo'lmadi");
+    S.products = data;
+    renderProducts(); renderCats();
+  }
+  function renderProducts() {
+    const q = $("pSearch").value.trim().toLowerCase(), cat = $("pCat").value;
+    const list = S.products.filter((p) => (!cat || p.category_id == cat) && (!q || p.name.toLowerCase().includes(q)));
+    const catName = (id) => { const c = S.cats.find((x) => x.id === id); return c ? `${c.icon} ${c.name}` : "—"; };
+    $("productsBody").innerHTML = list.map((p) => `
+      <tr style="${p.is_active ? "" : "opacity:.5"}">
+        <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}">` : `<div class="thumb">📦</div>`}</td>
+        <td><b>${esc(p.name)}</b><div class="muted">${esc(p.unit || "dona")}</div></td>
+        <td class="hide-sm">${esc(catName(p.category_id))}</td>
+        <td>${fmt(p.price)}${p.old_price ? `<div class="muted" style="text-decoration:line-through">${fmt(p.old_price)}</div>` : ""}</td>
+        <td>${p.stock == null ? "∞" : p.stock === 0 ? `<span style="color:var(--bad)">0</span>` : p.stock}</td>
+        <td class="hide-sm">${p.is_active ? "Sotuvda" : "Yashirin"}</td>
+        <td style="text-align:right;white-space:nowrap"><button class="ghost" data-ep="${p.id}">✏️</button><button class="ghost" data-dp="${p.id}">🗑</button></td>
+      </tr>`).join("") || `<tr><td colspan="7" class="muted">Mahsulotlar yo'q. “+ Mahsulot qo'shish” tugmasini bosing.</td></tr>`;
+  }
+  $("pSearch").oninput = renderProducts;
+  $("pCat").onchange = renderProducts;
+  $("addProduct").onclick = () => productModal();
+  $("productsBody").onclick = async (e) => {
+    const ed = e.target.closest("[data-ep]"), del = e.target.closest("[data-dp]");
+    if (ed) productModal(S.products.find((p) => p.id == ed.dataset.ep));
+    if (del) {
+      const p = S.products.find((x) => x.id == del.dataset.dp);
+      if (!confirm(`"${p.name}" o'chirilsinmi?\n(Eski buyurtmalarda nomi saqlanib qoladi. Vaqtincha yashirish uchun "Sotuvda" belgisini olib tashlang.)`)) return;
+      const { error } = await sb.from("products").delete().eq("id", p.id);
+      if (error) return toast(error.message);
+      loadProducts();
+    }
+  };
+
+  function productModal(p = { is_active: true, unit: "dona" }) {
+    let imageUrl = p.image_url || "";
+    modal(`<h2>${p.id ? "Mahsulotni tahrirlash" : "Yangi mahsulot"}</h2>
+      <label>Rasm</label>
+      <div class="imgbox"><div id="imgPrev">${imageUrl ? `<img src="${esc(imageUrl)}">` : `<div class="ph">📷</div>`}</div>
+        <div><input type="file" id="pImg" accept="image/*"><div class="muted" style="margin-top:4px">Avtomatik kichraytiriladi (1000px)</div>
+        ${imageUrl ? `<button class="ghost" id="rmImg" style="color:var(--bad)">Rasmni olib tashlash</button>` : ""}</div></div>
+      <label>Nomi *</label><input id="pName" value="${esc(p.name || "")}">
+      <div class="grid2">
+        <div><label>Kategoriya</label><select id="pCatSel"><option value="">—</option>${S.cats.map((c) => `<option value="${c.id}" ${c.id === p.category_id ? "selected" : ""}>${esc(c.icon)} ${esc(c.name)}</option>`).join("")}</select></div>
+        <div><label>O'lchov birligi</label><input id="pUnit" list="units" value="${esc(p.unit || "dona")}">
+          <datalist id="units"><option>dona</option><option>to'plam</option><option>paket</option><option>kg</option><option>metr</option><option>litr</option><option>quti</option></datalist></div>
+        <div><label>Narx (so'm) *</label><input id="pPrice" type="number" min="0" value="${p.price ?? ""}"></div>
+        <div><label>Eski narx (chegirma uchun)</label><input id="pOld" type="number" min="0" value="${p.old_price ?? ""}"></div>
+        <div><label>Qoldiq (bo'sh = cheklanmagan)</label><input id="pStock" type="number" min="0" value="${p.stock ?? ""}"></div>
+      </div>
+      <label>Tavsif</label><textarea id="pDesc" rows="3">${esc(p.description || "")}</textarea>
+      <label class="switch"><input type="checkbox" id="pActive" ${p.is_active ? "checked" : ""}> Sotuvda (mijozlarga ko'rinadi)</label>
+      <div id="mErr" class="err hidden"></div>
+      <div class="actions"><button data-cancel>Bekor</button><button class="pri" id="pSave">Saqlash</button></div>`);
+
+    $("pImg").onchange = () => {
+      const f = $("pImg").files[0];
+      if (f) $("imgPrev").innerHTML = `<img src="${URL.createObjectURL(f)}">`;
+    };
+    if ($("rmImg")) $("rmImg").onclick = () => { imageUrl = ""; $("imgPrev").innerHTML = `<div class="ph">📷</div>`; $("rmImg").remove(); };
+
+    $("pSave").onclick = async () => {
+      const num = (v) => (v === "" ? null : Number(v));
+      const row = {
+        name: $("pName").value.trim(),
+        category_id: num($("pCatSel").value),
+        unit: $("pUnit").value.trim() || "dona",
+        price: num($("pPrice").value),
+        old_price: num($("pOld").value),
+        stock: num($("pStock").value),
+        description: $("pDesc").value.trim(),
+        is_active: $("pActive").checked,
+      };
+      if (!row.name) return mErr("Nomini kiriting");
+      if (row.price == null || row.price < 0) return mErr("Narxni kiriting");
+      $("pSave").disabled = true; $("pSave").textContent = "Saqlanmoqda...";
+      try {
+        const f = $("pImg").files[0];
+        if (f) imageUrl = await uploadImage(f);
+        row.image_url = imageUrl || null;
+        const { error } = p.id ? await sb.from("products").update(row).eq("id", p.id) : await sb.from("products").insert(row);
+        if (error) throw error;
+        closeModal(); toast("Saqlandi"); loadProducts();
+      } catch (err) {
+        mErr(err.message || String(err));
+        $("pSave").disabled = false; $("pSave").textContent = "Saqlash";
+      }
+    };
+  }
+
+  async function uploadImage(file) {
+    const blob = await resize(file, 1000);
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const { error } = await sb.storage.from("products").upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+    if (error) throw error;
+    return sb.storage.from("products").getPublicUrl(path).data.publicUrl;
+  }
+  function resize(file, max) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob((b) => (b ? res(b) : rej(new Error("Rasmni o'qib bo'lmadi"))), "image/jpeg", 0.85);
+      };
+      img.onerror = () => rej(new Error("Rasm formati qo'llab-quvvatlanmaydi"));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  // ---------- Modal ----------
+  function modal(html) {
+    $("modalRoot").innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+    $("modalRoot").querySelector("[data-cancel]").onclick = closeModal;
+    $("modalRoot").querySelector(".modal-bg").onclick = (e) => { if (e.target.classList.contains("modal-bg")) closeModal(); };
+  }
+  function closeModal() { $("modalRoot").innerHTML = ""; }
+  function mErr(m) { $("mErr").textContent = m; $("mErr").classList.remove("hidden"); }
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+-- =============================================================
+-- Xozmag Toshkent — Supabase baza sxemasi
+-- Supabase > SQL Editor ga to'liq nusxalab, "Run" bosing.
+-- =============================================================
+
+-- ---------- Jadvallar ----------
+create table if not exists public.categories (
+  id          bigserial primary key,
+  name        text not null,
+  icon        text default '📦',
+  sort        int  default 0,
+  created_at  timestamptz default now()
+);
+
+create table if not exists public.products (
+  id           bigserial primary key,
+  category_id  bigint references public.categories(id) on delete set null,
+  name         text not null,
+  description  text default '',
+  price        numeric(14,0) not null check (price >= 0),   -- so'mda
+  old_price    numeric(14,0),                               -- chegirmadan oldingi narx (ixtiyoriy)
+  unit         text default 'dona',                         -- dona, kg, metr, litr, paket ...
+  stock        int,                                         -- null = cheklanmagan
+  image_url    text,
+  is_active    boolean default true,
+  created_at   timestamptz default now()
+);
+create index if not exists products_category_idx on public.products(category_id);
+
+create table if not exists public.orders (
+  id             bigserial primary key,
+  tg_user_id     bigint not null,
+  tg_username    text,
+  customer_name  text not null,
+  phone          text not null,
+  delivery_type  text not null default 'delivery' check (delivery_type in ('delivery','pickup')),
+  address        text,
+  comment        text,
+  total          numeric(14,0) not null default 0,
+  status         text not null default 'new'
+                 check (status in ('new','confirmed','delivering','done','cancelled')),
+  created_at     timestamptz default now()
+);
+create index if not exists orders_user_idx on public.orders(tg_user_id);
+
+create table if not exists public.order_items (
+  id          bigserial primary key,
+  order_id    bigint not null references public.orders(id) on delete cascade,
+  product_id  bigint references public.products(id) on delete set null,
+  name        text not null,
+  price       numeric(14,0) not null,
+  unit        text,
+  qty         int not null check (qty > 0)
+);
+
+-- Admin panelga kira oladigan foydalanuvchilar
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+
+-- ---------- Yordamchi funksiya ----------
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- ---------- Row Level Security ----------
+alter table public.categories  enable row level security;
+alter table public.products    enable row level security;
+alter table public.orders      enable row level security;
+alter table public.order_items enable row level security;
+alter table public.admins      enable row level security;
+
+-- Hamma kategoriyalarni va faol mahsulotlarni ko'ra oladi
+drop policy if exists "public read categories" on public.categories;
+create policy "public read categories" on public.categories for select using (true);
+
+drop policy if exists "public read products" on public.products;
+create policy "public read products" on public.products for select using (is_active or public.is_admin());
+
+-- Faqat adminlar o'zgartiradi
+drop policy if exists "admin write categories" on public.categories;
+create policy "admin write categories" on public.categories for all
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "admin write products" on public.products;
+create policy "admin write products" on public.products for all
+  using (public.is_admin()) with check (public.is_admin());
+
+-- Buyurtmalarni faqat adminlar ko'radi/o'zgartiradi.
+-- Mijozlar buyurtmani Edge Function orqali beradi (u service_role bilan ishlaydi).
+drop policy if exists "admin orders" on public.orders;
+create policy "admin orders" on public.orders for all
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "admin order_items" on public.order_items;
+create policy "admin order_items" on public.order_items for all
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "admin self read" on public.admins;
+create policy "admin self read" on public.admins for select using (user_id = auth.uid());
+
+-- ---------- Buyurtma berish (atomar: narxni bazadan oladi, qoldiqni kamaytiradi) ----------
+create or replace function public.place_order(p_user jsonb, p_customer jsonb, p_items jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_order_id bigint;
+  v_total    numeric := 0;
+  v_item     jsonb;
+  v_prod     public.products%rowtype;
+  v_qty      int;
+begin
+  if jsonb_array_length(coalesce(p_items, '[]'::jsonb)) = 0 then
+    raise exception 'EMPTY_CART';
+  end if;
+
+  insert into public.orders (tg_user_id, tg_username, customer_name, phone, delivery_type, address, comment)
+  values (
+    (p_user->>'id')::bigint,
+    p_user->>'username',
+    left(coalesce(p_customer->>'name', ''), 100),
+    left(coalesce(p_customer->>'phone', ''), 30),
+    coalesce(p_customer->>'delivery_type', 'delivery'),
+    left(p_customer->>'address', 300),
+    left(p_customer->>'comment', 500)
+  ) returning id into v_order_id;
+
+  for v_item in select * from jsonb_array_elements(p_items) loop
+    v_qty := (v_item->>'qty')::int;
+    if v_qty is null or v_qty < 1 or v_qty > 999 then
+      raise exception 'BAD_QTY';
+    end if;
+
+    select * into v_prod from public.products
+      where id = (v_item->>'product_id')::bigint and is_active
+      for update;
+    if not found then
+      raise exception 'PRODUCT_NOT_FOUND:%', v_item->>'product_id';
+    end if;
+
+    if v_prod.stock is not null then
+      if v_prod.stock < v_qty then
+        raise exception 'OUT_OF_STOCK:%', v_prod.name;
+      end if;
+      update public.products set stock = stock - v_qty where id = v_prod.id;
+    end if;
+
+    insert into public.order_items (order_id, product_id, name, price, unit, qty)
+    values (v_order_id, v_prod.id, v_prod.name, v_prod.price, v_prod.unit, v_qty);
+
+    v_total := v_total + v_prod.price * v_qty;
+  end loop;
+
+  update public.orders set total = v_total where id = v_order_id;
+  return jsonb_build_object('order_id', v_order_id, 'total', v_total);
+end $$;
+
+revoke all on function public.place_order(jsonb, jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.place_order(jsonb, jsonb, jsonb) to service_role;
+
+-- Bekor qilingan buyurtma qoldiqni qaytaradi
+create or replace function public.restock_on_cancel()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'cancelled' and old.status <> 'cancelled' then
+    update public.products p set stock = p.stock + oi.qty
+      from public.order_items oi
+      where oi.order_id = new.id and oi.product_id = p.id and p.stock is not null;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists orders_restock on public.orders;
+create trigger orders_restock after update of status on public.orders
+  for each row execute function public.restock_on_cancel();
+
+-- ---------- Rasmlar uchun Storage ----------
+insert into storage.buckets (id, name, public)
+values ('products', 'products', true)
+on conflict (id) do nothing;
+
+drop policy if exists "public read product images" on storage.objects;
+create policy "public read product images" on storage.objects for select
+  using (bucket_id = 'products');
+
+drop policy if exists "admin upload product images" on storage.objects;
+create policy "admin upload product images" on storage.objects for insert
+  with check (bucket_id = 'products' and public.is_admin());
+
+drop policy if exists "admin update product images" on storage.objects;
+create policy "admin update product images" on storage.objects for update
+  using (bucket_id = 'products' and public.is_admin());
+
+drop policy if exists "admin delete product images" on storage.objects;
+create policy "admin delete product images" on storage.objects for delete
+  using (bucket_id = 'products' and public.is_admin());
+
+-- ---------- Boshlang'ich kategoriyalar (xohlasangiz o'zgartiring) ----------
+insert into public.categories (name, icon, sort)
+select * from (values
+  ('Oshxona buyumlari', '🍳', 1),
+  ('Tozalash vositalari', '🧽', 2),
+  ('Asboblar', '🔧', 3),
+  ('Elektr mollari', '💡', 4),
+  ('Santexnika', '🚿', 5),
+  ('Bog'' va hovli', '🌿', 6)
+) as v(name, icon, sort)
+where not exists (select 1 from public.categories);
