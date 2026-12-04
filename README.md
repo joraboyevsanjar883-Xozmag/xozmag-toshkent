@@ -9,6 +9,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `config.js` | Do'kon nomi, telefon, Supabase manzili va ochiq kaliti |
 | `supabase/schema.sql` | Baza jadvallari, xavfsizlik qoidalari, rasm saqlash joyi |
 | `supabase/migrations/002_customers_i18n.sql` | Mijozlar jadvali va 3 til (schema.sql'ni oldin ishga tushirganlar uchun) |
+| `supabase/migrations/003_banners_images.sql` | Bannerlar va mahsulotga bir nechta rasm (oldin o'rnatganlar uchun) |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
@@ -95,6 +96,10 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/func
 
 ## Kundalik ish
 - **Mahsulot qo'shish:** `admin.html` → Mahsulotlar → *+ Mahsulot qo'shish*. Rasm telefondan ham yuklanadi, avtomatik kichraytiriladi.
+- **Bosh panel:** tushum, buyurtmalar soni, o'rtacha chek, kunlik tushum grafigi, eng ko'p sotilganlar, kam qolgan mahsulotlar (7 / 30 / 90 kun).
+- **Tezkor tahrir:** Mahsulotlar ro'yxatida narx yoki qoldiqni bosib o'zgartiring va Enter bosing — darhol saqlanadi.
+- **Bannerlar:** Mini App tepasidagi aylanadigan reklama. Rang, rasm, 3 tildagi matn va bosilganda ochiladigan kategoriya tanlanadi.
+- **Qorong'i rejim:** admin panelning chap pastida (telefonda — "Yana" menyusida).
 - **3 til:** mahsulot va kategoriyaning ruscha/inglizcha nomini kiritsangiz, mijoz o'z tilida ko'radi. Bo'sh qolsa, o'zbekchasi chiqadi.
 - **Mijozlar:** *👥 Mijozlar* bo'limida ro'yxatdan o'tganlarning ismi, telefoni va tili ko'rinadi.
 - **Chegirma:** "Eski narx" ga avvalgi narxni yozing. Katalogda `−17%` belgisi chiqadi.
