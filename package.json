@@ -1,0 +1,9 @@
+{
+  "name": "xozmag-toshkent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Xozmag Toshkent — Telegram Mini App do'kon (statik sayt)",
+  "scripts": {
+    "start": "npx --yes serve -l 3000 ."
+  }
+}
