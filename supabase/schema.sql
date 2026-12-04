@@ -236,3 +236,17 @@ alter table public.products   add column if not exists name_ru text;
 alter table public.products   add column if not exists name_en text;
 alter table public.products   add column if not exists description_ru text;
 alter table public.products   add column if not exists description_en text;
+
+
+-- =============================================================
+-- API ruxsatlari ("Grant API access to new tables" o'chirilgan bo'lsa ham ishlashi uchun)
+-- Qaysi qatorlarni ko'rish mumkinligini baribir yuqoridagi RLS qoidalari belgilaydi.
+-- =============================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.categories, public.products to anon, authenticated;
+grant insert, update, delete on public.categories, public.products to authenticated;
+grant select, update on public.orders to authenticated;
+grant select on public.order_items, public.customers, public.admins to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
