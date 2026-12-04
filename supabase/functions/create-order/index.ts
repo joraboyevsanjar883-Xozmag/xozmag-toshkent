@@ -1,5 +1,5 @@
 // Mijoz buyurtma beradi: initData tekshiriladi, narx bazadan olinadi, adminga xabar ketadi
-import { ADMIN_CHAT_ID, adminDb, cors, esc, json, sendMessage, SHOP_NAME, som, verifyInitData } from "../_shared/common.ts";
+import { ADMIN_CHAT_ID, adminDb, asLang, cors, esc, json, sendMessage, SHOP_NAME, som, t, verifyInitData } from "../_shared/common.ts";
 
 const ERR: Record<string, string> = {
   EMPTY_CART: "Savat bo'sh",
@@ -66,9 +66,11 @@ Deno.serve(async (req) => {
       (c.comment ? `💬 ${esc(c.comment)}` : ""),
   );
 
+  const { data: cust } = await db.from("customers").select("lang").eq("tg_id", user.id).maybeSingle();
+  const lang = asLang(cust?.lang);
   await sendMessage(
     user.id,
-    `✅ <b>${esc(SHOP_NAME)}</b>: buyurtmangiz #${orderId} qabul qilindi.\nJami: <b>${som(data.total)}</b>\n\nTez orada siz bilan bog'lanamiz.`,
+    t(lang, "order_ok", { shop: esc(SHOP_NAME), id: orderId, total: som(data.total, lang) }),
   );
 
   return json({ ok: true, order_id: orderId, total: data.total });

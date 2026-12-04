@@ -13,3 +13,6 @@ verify_jwt = false
 
 [functions.bot-webhook]
 verify_jwt = false
+
+[functions.profile]
+verify_jwt = false

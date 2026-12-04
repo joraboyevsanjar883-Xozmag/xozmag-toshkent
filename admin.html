@@ -103,6 +103,7 @@
     <button data-tab="orders" class="active">🧾 Buyurtmalar <span id="newCount"></span></button>
     <button data-tab="products">📦 Mahsulotlar</button>
     <button data-tab="categories">🗂 Kategoriyalar</button>
+    <button data-tab="customers">👥 Mijozlar</button>
   </div>
 
   <!-- Buyurtmalar -->
@@ -131,6 +132,15 @@
     <table>
       <thead><tr><th></th><th>Nomi</th><th class="hide-sm">Kategoriya</th><th>Narx</th><th>Qoldiq</th><th class="hide-sm">Holat</th><th></th></tr></thead>
       <tbody id="productsBody"></tbody>
+    </table>
+  </section>
+
+  <!-- Mijozlar -->
+  <section id="tab-customers" class="hidden">
+    <div class="toolbar"><input id="cuSearch" placeholder="Ism yoki telefon"><span class="muted" id="cuCount"></span></div>
+    <table>
+      <thead><tr><th>Ism</th><th>Telefon</th><th class="hide-sm">Telegram</th><th>Til</th><th class="hide-sm">Sana</th></tr></thead>
+      <tbody id="customersBody"></tbody>
     </table>
   </section>
 
@@ -194,8 +204,9 @@
     const b = e.target.closest("[data-tab]"); if (!b) return;
     S.tab = b.dataset.tab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    ["orders","products","categories"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== S.tab));
+    ["orders","products","categories","customers"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== S.tab));
     if (S.tab === "orders") loadOrders();
+    if (S.tab === "customers") loadCustomers();
   };
 
   // ---------- Buyurtmalar ----------
@@ -277,6 +288,29 @@
   $("oSearch").oninput = renderOrders;
   $("oRefresh").onclick = () => loadOrders();
 
+  // ---------- Mijozlar ----------
+  const LANG_FLAG = { uz: "🇺🇿 UZ", ru: "🇷🇺 RU", en: "🇬🇧 EN" };
+  async function loadCustomers() {
+    const { data, error } = await sb.from("customers").select("*").order("created_at", { ascending: false }).limit(1000);
+    if (error) return toast("Mijozlarni yuklab bo'lmadi");
+    S.customers = data; renderCustomers();
+  }
+  function renderCustomers() {
+    const q = $("cuSearch").value.trim().toLowerCase();
+    const list = (S.customers || []).filter((c) => !q || (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q));
+    const done = (S.customers || []).filter((c) => c.step === "done").length;
+    $("cuCount").textContent = `Ro'yxatdan o'tgan: ${done} · jami botga kirgan: ${(S.customers || []).length}`;
+    $("customersBody").innerHTML = list.map((c) => `
+      <tr style="${c.step === "done" ? "" : "opacity:.55"}">
+        <td>${esc(c.name || "—")}${c.step !== "done" ? ` <span class="muted">(tugatmagan)</span>` : ""}</td>
+        <td>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : "—"}</td>
+        <td class="hide-sm">${c.username ? `<a href="https://t.me/${esc(c.username)}" target="_blank">@${esc(c.username)}</a>` : `<span class="muted">${c.tg_id}</span>`}</td>
+        <td>${LANG_FLAG[c.lang] || c.lang}</td>
+        <td class="hide-sm muted">${new Date(c.created_at).toLocaleDateString("ru-RU")}</td>
+      </tr>`).join("") || `<tr><td colspan="5" class="muted">Hali mijozlar yo'q</td></tr>`;
+  }
+  $("cuSearch").oninput = renderCustomers;
+
   // ---------- Kategoriyalar ----------
   async function loadCats() {
     const { data } = await sb.from("categories").select("*").order("sort").order("id");
@@ -307,11 +341,13 @@
     modal(`<h2>${c.id ? "Kategoriyani tahrirlash" : "Yangi kategoriya"}</h2>
       <div class="grid2"><div><label>Belgi (emoji)</label><input id="cIcon" value="${esc(c.icon || "📦")}"></div>
       <div><label>Tartib raqami</label><input id="cSort" type="number" value="${c.sort ?? S.cats.length + 1}"></div></div>
-      <label>Nomi</label><input id="cName" value="${esc(c.name || "")}">
+      <label>Nomi (o'zbekcha) *</label><input id="cName" value="${esc(c.name || "")}">
+      <div class="grid2"><div><label>Nomi (ruscha)</label><input id="cNameRu" value="${esc(c.name_ru || "")}"></div>
+      <div><label>Nomi (inglizcha)</label><input id="cNameEn" value="${esc(c.name_en || "")}"></div></div>
       <div id="mErr" class="err hidden"></div>
       <div class="actions"><button data-cancel>Bekor</button><button class="pri" id="cSave">Saqlash</button></div>`);
     $("cSave").onclick = async () => {
-      const row = { name: $("cName").value.trim(), icon: $("cIcon").value.trim() || "📦", sort: Number($("cSort").value) || 0 };
+      const row = { name: $("cName").value.trim(), name_ru: $("cNameRu").value.trim() || null, name_en: $("cNameEn").value.trim() || null, icon: $("cIcon").value.trim() || "📦", sort: Number($("cSort").value) || 0 };
       if (!row.name) return mErr("Nomini kiriting");
       const { error } = c.id ? await sb.from("categories").update(row).eq("id", c.id) : await sb.from("categories").insert(row);
       if (error) return mErr(error.message);
@@ -363,7 +399,9 @@
       <div class="imgbox"><div id="imgPrev">${imageUrl ? `<img src="${esc(imageUrl)}">` : `<div class="ph">📷</div>`}</div>
         <div><input type="file" id="pImg" accept="image/*"><div class="muted" style="margin-top:4px">Avtomatik kichraytiriladi (1000px)</div>
         ${imageUrl ? `<button class="ghost" id="rmImg" style="color:var(--bad)">Rasmni olib tashlash</button>` : ""}</div></div>
-      <label>Nomi *</label><input id="pName" value="${esc(p.name || "")}">
+      <label>Nomi (o'zbekcha) *</label><input id="pName" value="${esc(p.name || "")}">
+      <div class="grid2"><div><label>Nomi (ruscha)</label><input id="pNameRu" value="${esc(p.name_ru || "")}"></div>
+      <div><label>Nomi (inglizcha)</label><input id="pNameEn" value="${esc(p.name_en || "")}"></div></div>
       <div class="grid2">
         <div><label>Kategoriya</label><select id="pCatSel"><option value="">—</option>${S.cats.map((c) => `<option value="${c.id}" ${c.id === p.category_id ? "selected" : ""}>${esc(c.icon)} ${esc(c.name)}</option>`).join("")}</select></div>
         <div><label>O'lchov birligi</label><input id="pUnit" list="units" value="${esc(p.unit || "dona")}">
@@ -372,7 +410,12 @@
         <div><label>Eski narx (chegirma uchun)</label><input id="pOld" type="number" min="0" value="${p.old_price ?? ""}"></div>
         <div><label>Qoldiq (bo'sh = cheklanmagan)</label><input id="pStock" type="number" min="0" value="${p.stock ?? ""}"></div>
       </div>
-      <label>Tavsif</label><textarea id="pDesc" rows="3">${esc(p.description || "")}</textarea>
+      <label>Tavsif (o'zbekcha)</label><textarea id="pDesc" rows="3">${esc(p.description || "")}</textarea>
+      <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">Tavsif ruscha / inglizcha</summary>
+        <label>Tavsif (ruscha)</label><textarea id="pDescRu" rows="2">${esc(p.description_ru || "")}</textarea>
+        <label>Tavsif (inglizcha)</label><textarea id="pDescEn" rows="2">${esc(p.description_en || "")}</textarea>
+      </details>
+      <div class="muted" style="margin-top:6px">Ruscha/inglizcha bo'sh qolsa, mijozga o'zbekchasi ko'rinadi.</div>
       <label class="switch"><input type="checkbox" id="pActive" ${p.is_active ? "checked" : ""}> Sotuvda (mijozlarga ko'rinadi)</label>
       <div id="mErr" class="err hidden"></div>
       <div class="actions"><button data-cancel>Bekor</button><button class="pri" id="pSave">Saqlash</button></div>`);
@@ -387,6 +430,10 @@
       const num = (v) => (v === "" ? null : Number(v));
       const row = {
         name: $("pName").value.trim(),
+        name_ru: $("pNameRu").value.trim() || null,
+        name_en: $("pNameEn").value.trim() || null,
+        description_ru: $("pDescRu").value.trim() || null,
+        description_en: $("pDescEn").value.trim() || null,
         category_id: num($("pCatSel").value),
         unit: $("pUnit").value.trim() || "dona",
         price: num($("pPrice").value),

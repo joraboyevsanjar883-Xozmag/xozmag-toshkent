@@ -8,207 +8,256 @@
 <script src="config.js"></script>
 <style>
   :root {
-    --bg: var(--tg-theme-bg-color, #ffffff);
-    --bg2: var(--tg-theme-secondary-bg-color, #f2f3f5);
-    --text: var(--tg-theme-text-color, #16181d);
-    --hint: var(--tg-theme-hint-color, #8a8f98);
-    --link: var(--tg-theme-link-color, #e8590c);
-    --btn: var(--tg-theme-button-color, #e8590c);
-    --btn-text: var(--tg-theme-button-text-color, #ffffff);
-    --section: var(--tg-theme-section-bg-color, var(--bg));
-    --danger: var(--tg-theme-destructive-text-color, #e03131);
-    --radius: 14px;
+    --navy: #1b2a4a;
+    --navy-2: #2d3e56;
+    --gold: #d9a93a;
+    --gold-soft: #f0cf72;
+    --brown: #a0522d;
+    --brown-dark: #8a4524;
+    --chip: #e8edf3;
+    --chip-text: #1f7fd1;
+    --strip: #eef1f4;
+    --white: #ffffff;
+    --text: #15171c;
+    --hint: #7a8190;
+    --line: #e6e9ee;
+    --danger: #d6336c;
+    --r: 16px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg2); color: var(--text);
-    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); min-height: 100vh; }
+  html, body { margin: 0; background: var(--navy-2); color: var(--text);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { min-height: 100vh; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
   input, textarea { font: inherit; color: var(--text); }
   .hidden { display: none !important; }
 
-  /* Header */
-  header { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 12px 14px 10px;
-    box-shadow: 0 1px 0 rgba(0,0,0,.06); }
-  .brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand h1 { font-size: 19px; margin: 0; letter-spacing: -.2px; }
-  .brand small { display: block; color: var(--hint); font-size: 12.5px; font-weight: 400; }
-  .icon-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--bg2); display: grid;
-    place-items: center; font-size: 19px; position: relative; flex: none; }
-  .badge { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px;
-    border-radius: 10px; background: var(--btn); color: var(--btn-text); font-size: 11.5px; font-weight: 700;
-    display: grid; place-items: center; }
-  .search { margin-top: 10px; display: flex; align-items: center; gap: 8px; background: var(--bg2);
-    border-radius: 12px; padding: 0 12px; }
-  .search input { flex: 1; border: 0; background: none; padding: 10px 0; outline: none; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; scrollbar-width: none; background: var(--bg); }
+  /* ---------- Header ---------- */
+  header { position: sticky; top: 0; z-index: 10; background: var(--navy); border-bottom: 4px solid var(--gold);
+    padding: 12px 14px 14px; }
+  .head-row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+  .head-row h1 { margin: 0; text-align: center; color: #fff; font-size: 21px; font-weight: 800; letter-spacing: .6px;
+    text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbtn { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; position: relative; }
+  .hbtn.emoji { font-size: 18px; }
+  .search { margin-top: 12px; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px;
+    padding: 0 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .search svg { flex: none; opacity: .5; }
+  .search input { flex: 1; border: 0; background: none; padding: 11px 0; outline: none; font-size: 15px; }
+  .search .clear { color: var(--hint); font-size: 18px; padding: 4px; }
+
+  /* Language menu */
+  .lang-menu { position: absolute; top: 46px; left: 0; background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 20; min-width: 160px; }
+  .lang-menu button { display: block; width: 100%; text-align: left; padding: 11px 14px; color: var(--text);
+    font-size: 15px; font-weight: 500; }
+  .lang-menu button.active { background: var(--chip); font-weight: 700; }
+
+  /* ---------- Categories ---------- */
+  .chips { display: flex; gap: 10px; overflow-x: auto; padding: 12px 14px; background: var(--strip);
+    scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chip { white-space: nowrap; padding: 7px 13px; border-radius: 20px; background: var(--bg2); font-size: 14px; }
-  .chip.active { background: var(--btn); color: var(--btn-text); }
+  .chip { white-space: nowrap; padding: 9px 18px; border-radius: 22px; background: var(--chip); color: var(--chip-text);
+    font-size: 14.5px; font-weight: 700; transition: background .15s; }
+  .chip.active { background: var(--navy); color: #fff; }
 
-  /* Grid */
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; }
-  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  .card { background: var(--section); border-radius: var(--radius); overflow: hidden; display: flex;
-    flex-direction: column; }
-  .card .img { aspect-ratio: 1; background: var(--bg2); display: grid; place-items: center; font-size: 54px;
-    position: relative; }
-  .card .img img { width: 100%; height: 100%; object-fit: cover; }
-  .sale { position: absolute; top: 8px; left: 8px; background: var(--danger); color: #fff; font-size: 11.5px;
-    font-weight: 700; padding: 2px 7px; border-radius: 8px; }
-  .card .body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .card .name { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
-  .price { font-weight: 700; font-size: 15px; }
-  .old { color: var(--hint); text-decoration: line-through; font-size: 12.5px; font-weight: 400; margin-left: 4px; }
-  .unit { color: var(--hint); font-size: 12px; font-weight: 400; }
-  .add { margin-top: auto; padding: 8px; border-radius: 10px; background: var(--btn); color: var(--btn-text);
-    font-weight: 600; font-size: 14px; }
-  .out { margin-top: auto; padding: 8px; text-align: center; color: var(--hint); font-size: 13px;
-    background: var(--bg2); border-radius: 10px; }
-
-  /* Stepper */
+  /* ---------- Product grid ---------- */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 18px 16px; }
+  @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card { background: #fff; border: 2px solid var(--gold-soft); border-radius: var(--r); padding: 14px;
+    display: flex; flex-direction: column; box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+  .pimg { aspect-ratio: 4/3; border-radius: 12px; background: #d4d6d9; display: grid; place-items: center;
+    overflow: hidden; position: relative; color: #9a9da3; font-size: 40px; }
+  .pimg img { width: 100%; height: 100%; object-fit: cover; }
+  .sale { position: absolute; top: 6px; left: 6px; background: var(--danger); color: #fff; font-size: 11.5px;
+    font-weight: 800; padding: 2px 7px; border-radius: 8px; }
+  .pname { margin: 14px 0 8px; text-align: center; font-weight: 800; font-size: 16px; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 20px; }
+  .pprice { text-align: center; color: var(--brown); font-weight: 800; font-size: 17px; margin-bottom: 12px; }
+  .pprice .old { display: block; color: var(--hint); text-decoration: line-through; font-size: 12.5px; font-weight: 500; }
+  .pprice .unit { color: var(--hint); font-size: 12px; font-weight: 500; }
+  .add { margin-top: auto; padding: 10px 6px; border-radius: 10px; background: var(--brown); color: #fff;
+    font-weight: 700; font-size: 14.5px; transition: transform .1s; }
+  .add:active { transform: scale(.97); background: var(--brown-dark); }
+  .out { margin-top: auto; padding: 10px; text-align: center; color: var(--hint); font-size: 13.5px; font-weight: 600;
+    background: #f1f2f4; border-radius: 10px; }
   .stepper { margin-top: auto; display: flex; align-items: center; justify-content: space-between;
-    background: var(--bg2); border-radius: 10px; }
-  .stepper button { width: 38px; height: 36px; font-size: 20px; font-weight: 600; color: var(--btn); }
-  .stepper span { font-weight: 700; }
+    background: var(--brown); border-radius: 10px; color: #fff; }
+  .stepper button { width: 40px; height: 40px; font-size: 21px; font-weight: 700; color: #fff; }
+  .stepper span { font-weight: 800; }
 
-  .empty { text-align: center; color: var(--hint); padding: 50px 20px; }
-  .empty .e { font-size: 46px; margin-bottom: 8px; }
+  .empty { text-align: center; color: #d5dbe4; padding: 50px 20px; grid-column: 1/-1; }
+  .empty .e { font-size: 48px; margin-bottom: 8px; }
+  .skeleton { background: linear-gradient(90deg, #3a4b63, #47597a, #3a4b63); background-size: 200% 100%;
+    animation: sk 1.2s infinite; border-radius: var(--r); height: 260px; }
+  @keyframes sk { to { background-position: -200% 0 } }
 
-  /* Sections / pages */
-  .page { padding: 12px; }
-  .page h2 { margin: 4px 4px 12px; font-size: 20px; }
-  .box { background: var(--section); border-radius: var(--radius); padding: 4px 14px; margin-bottom: 12px; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(128,128,128,.15); }
+  /* ---------- Pages ---------- */
+  .page { padding: 16px; }
+  .page h2 { margin: 4px 2px 14px; font-size: 21px; color: #fff; }
+  .box { background: #fff; border-radius: var(--r); padding: 4px 14px; margin-bottom: 12px; }
+  .row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .row:last-child { border-bottom: 0; }
-  .thumb { width: 58px; height: 58px; border-radius: 10px; background: var(--bg2); flex: none; overflow: hidden;
-    display: grid; place-items: center; font-size: 28px; }
+  .thumb { width: 60px; height: 60px; border-radius: 10px; background: #d4d6d9; flex: none; overflow: hidden;
+    display: grid; place-items: center; font-size: 26px; color: #9a9da3; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .row .info { flex: 1; min-width: 0; }
-  .row .info .n { font-size: 14.5px; }
-  .row .stepper { width: 112px; margin: 0; }
-  .total-line { display: flex; justify-content: space-between; padding: 12px 0; font-size: 15px; }
-  .total-line.big { font-size: 18px; font-weight: 700; }
+  .row .info .n { font-weight: 700; font-size: 14.5px; }
+  .row .info .p { color: var(--brown); font-weight: 800; }
+  .row .info .u { color: var(--hint); font-size: 12px; }
+  .row .stepper { width: 112px; margin: 0; flex: none; }
+  .row .stepper button { width: 36px; height: 36px; }
+  .total-line { display: flex; justify-content: space-between; padding: 12px 0; }
+  .total-line.big { font-size: 18px; font-weight: 800; }
+  .total-line.big span:last-child { color: var(--brown); }
+  .text-btn { color: #ffd8a8; font-size: 14px; font-weight: 600; padding: 6px 2px; }
 
-  label { display: block; font-size: 13px; color: var(--hint); margin: 12px 0 5px; }
-  .field { width: 100%; border: 1px solid rgba(128,128,128,.28); background: var(--bg); border-radius: 11px;
-    padding: 11px 12px; outline: none; }
-  .field:focus { border-color: var(--btn); }
+  label { display: block; font-size: 13px; color: var(--hint); margin: 12px 0 5px; font-weight: 600; }
+  .field { width: 100%; border: 1.5px solid var(--line); background: #fff; border-radius: 11px; padding: 11px 12px;
+    outline: none; }
+  .field:focus { border-color: var(--gold); }
   textarea.field { resize: vertical; min-height: 64px; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg2); padding: 4px; border-radius: 12px; }
-  .seg button { padding: 9px; border-radius: 9px; font-size: 14px; }
-  .seg button.active { background: var(--bg); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-  .link-btn { color: var(--link); font-size: 13.5px; margin-top: 7px; }
-  .note { font-size: 13px; color: var(--hint); padding: 8px 2px; }
-  .err { color: var(--danger); font-size: 13.5px; margin-top: 10px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f3f6; padding: 4px; border-radius: 12px; }
+  .seg button { padding: 10px 6px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--hint); }
+  .seg button.active { background: var(--navy); color: #fff; }
+  .link-btn { color: var(--chip-text); font-size: 13.5px; font-weight: 600; margin-top: 7px; }
+  .note { font-size: 13px; color: #c8d0dc; padding: 4px 2px 10px; }
+  .box .note { color: var(--hint); }
+  .err { color: var(--danger); font-size: 13.5px; margin-top: 10px; font-weight: 600; }
 
-  /* Orders */
-  .order { background: var(--section); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
-  .order .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .st { font-size: 12.5px; padding: 3px 9px; border-radius: 9px; background: var(--bg2); }
-  .order ul { margin: 4px 0 8px; padding-left: 18px; color: var(--hint); font-size: 13.5px; }
+  .order { background: #fff; border-radius: var(--r); padding: 12px 14px; margin-bottom: 10px; border-left: 4px solid var(--gold); }
+  .order .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .st { font-size: 12.5px; padding: 3px 9px; border-radius: 9px; background: var(--chip); font-weight: 600; }
+  .order ul { margin: 6px 0 8px; padding-left: 18px; color: #4a5160; font-size: 13.5px; }
+  .order .sum { color: var(--brown); font-weight: 800; }
+  .muted { color: var(--hint); font-size: 12.5px; }
 
-  /* Product sheet */
-  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 30; display: flex; align-items: flex-end;
-    animation: fade .18s; }
-  .sheet { background: var(--bg); width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0;
-    padding-bottom: calc(90px + env(safe-area-inset-bottom)); animation: up .22s ease-out; }
-  .sheet .big-img { aspect-ratio: 4/3; background: var(--bg2); display: grid; place-items: center; font-size: 96px; }
-  .sheet .big-img img { width: 100%; height: 100%; object-fit: contain; }
-  .sheet .content { padding: 16px; }
-  .sheet h3 { margin: 0 0 6px; font-size: 19px; }
-  .sheet .desc { color: var(--hint); white-space: pre-line; margin-top: 10px; }
-  .close { position: absolute; right: 12px; top: 12px; }
+  /* ---------- Product sheet ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(10,15,30,.55); z-index: 30; display: flex; align-items: flex-end; animation: fade .18s; }
+  .sheet { background: #fff; width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)); animation: up .22s ease-out; position: relative;
+    border-top: 4px solid var(--gold); }
+  .sheet .big { aspect-ratio: 4/3; background: #d4d6d9; display: grid; place-items: center; font-size: 80px; color: #9a9da3; }
+  .sheet .big img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .sheet .content { padding: 16px 18px; }
+  .sheet h3 { margin: 0 0 6px; font-size: 20px; }
+  .sheet .pp { color: var(--brown); font-size: 22px; font-weight: 800; }
+  .sheet .desc { color: #4a5160; white-space: pre-line; margin-top: 10px; }
+  .close { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,.9); font-size: 17px; box-shadow: 0 2px 6px rgba(0,0,0,.15); z-index: 2; }
   @keyframes up { from { transform: translateY(40px); opacity: .4 } }
   @keyframes fade { from { opacity: 0 } }
 
-  /* Fallback bottom bar (brauzerda sinash uchun, Telegram'da MainButton ishlatiladi) */
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    background: var(--bg); box-shadow: 0 -1px 0 rgba(0,0,0,.07); z-index: 40; }
-  .bar button { width: 100%; padding: 14px; border-radius: 12px; background: var(--btn); color: var(--btn-text);
-    font-weight: 700; font-size: 15.5px; }
+  /* ---------- Bottom bar ---------- */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--navy);
+    border-top: 4px solid var(--gold); padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
+  .bar button { width: 100%; padding: 13px; color: #fff; font-weight: 800; font-size: 17px; border-radius: 12px; }
+  .bar button:active { background: rgba(255,255,255,.08); }
   .bar button:disabled { opacity: .6; }
-  .demo { background: #fff3bf; color: #5c4800; font-size: 12.5px; text-align: center; padding: 6px; }
-  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: rgba(20,20,20,.88);
-    color: #fff; padding: 9px 16px; border-radius: 20px; font-size: 14px; z-index: 60; animation: fade .2s; }
-  .skeleton { background: linear-gradient(90deg, var(--bg2), var(--section), var(--bg2)); background-size: 200% 100%;
-    animation: sk 1.2s infinite; border-radius: var(--radius); height: 230px; }
-  @keyframes sk { to { background-position: -200% 0 } }
-  .success { text-align: center; padding: 60px 24px; }
-  .success .e { font-size: 64px; }
+  .bar .count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px;
+    background: var(--gold); color: var(--navy); font-size: 12.5px; margin-left: 6px; padding: 0 6px; vertical-align: 2px; }
+
+  .demo { background: #fff3bf; color: #5c4800; font-size: 12px; text-align: center; padding: 5px; }
+  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: rgba(15,20,35,.92);
+    color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 14px; z-index: 60; animation: fade .2s;
+    max-width: 88vw; text-align: center; }
+  .center-card { margin: 14vh 20px 0; background: #fff; border-radius: 20px; padding: 28px 22px; text-align: center;
+    border: 2px solid var(--gold-soft); }
+  .center-card .e { font-size: 60px; }
+  .center-card h2 { margin: 10px 0 8px; font-size: 21px; color: var(--text); }
+  .center-card p { color: var(--hint); margin: 0 0 18px; }
+  .center-card .add { display: block; width: 100%; padding: 13px; }
 </style>
 </head>
 <body>
-<div id="demoBanner" class="demo hidden">DEMO rejim — config.js da Supabase ulanmagan, buyurtmalar saqlanmaydi</div>
+<div id="demoBanner" class="demo hidden"></div>
 
-<!-- KATALOG -->
+<!-- ============ KATALOG ============ -->
 <section id="view-home">
   <header>
-    <div class="brand">
-      <h1><span id="shopName">Xozmag Toshkent</span><small id="shopTag"></small></h1>
-      <div style="display:flex;gap:8px">
-        <button class="icon-btn" id="ordersBtn" title="Buyurtmalarim">🧾</button>
-        <button class="icon-btn" id="cartBtn" title="Savat">🛒<span class="badge hidden" id="cartBadge">0</span></button>
+    <div class="head-row">
+      <div style="position:relative">
+        <button class="hbtn" id="langBtn">UZ</button>
+        <div class="lang-menu hidden" id="langMenu">
+          <button data-lang="uz">🇺🇿 O'zbekcha</button>
+          <button data-lang="ru">🇷🇺 Русский</button>
+          <button data-lang="en">🇬🇧 English</button>
+        </div>
       </div>
+      <h1 id="shopName">Xozmag Toshkent</h1>
+      <button class="hbtn emoji" id="ordersBtn">🧾</button>
     </div>
-    <div class="search">🔍<input id="q" type="search" placeholder="Mahsulot qidirish..." autocomplete="off"></div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15171c" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search">
+      <button class="clear hidden" id="qClear">✕</button>
+    </div>
   </header>
   <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
 </section>
 
-<!-- SAVAT -->
+<!-- ============ SAVAT ============ -->
 <section id="view-cart" class="page hidden">
-  <h2>Savat</h2>
+  <h2 data-t="cart"></h2>
   <div id="cartList"></div>
 </section>
 
-<!-- RASMIYLASHTIRISH -->
+<!-- ============ RASMIYLASHTIRISH ============ -->
 <section id="view-checkout" class="page hidden">
-  <h2>Buyurtmani rasmiylashtirish</h2>
-  <div class="box" style="padding:12px 14px 14px">
+  <h2 data-t="checkout_title"></h2>
+  <div class="box" style="padding:14px">
     <div class="seg" id="deliverySeg">
-      <button data-v="delivery" class="active">🚚 Yetkazib berish</button>
-      <button data-v="pickup">🏪 Olib ketish</button>
+      <button data-v="delivery" data-t="delivery"></button>
+      <button data-v="pickup" data-t="pickup"></button>
     </div>
-    <label for="fName">Ismingiz</label>
+    <label for="fName" data-t="name"></label>
     <input id="fName" class="field" autocomplete="name">
-    <label for="fPhone">Telefon raqam</label>
+    <label for="fPhone" data-t="phone"></label>
     <input id="fPhone" class="field" type="tel" placeholder="+998 __ ___ __ __" autocomplete="tel">
-    <button class="link-btn hidden" id="sharePhone">📱 Telegram raqamimni yuborish</button>
     <div id="addrWrap">
-      <label for="fAddr">Manzil</label>
-      <textarea id="fAddr" class="field" placeholder="Tuman, ko'cha, uy, mo'ljal"></textarea>
+      <label for="fAddr" data-t="address"></label>
+      <textarea id="fAddr" class="field" data-tp="address_ph"></textarea>
     </div>
-    <div id="pickupNote" class="note hidden"></div>
-    <label for="fComment">Izoh (ixtiyoriy)</label>
-    <textarea id="fComment" class="field" placeholder="Masalan: soat 18:00 dan keyin"></textarea>
+    <div id="pickupNote" class="note hidden" style="padding-top:12px"></div>
+    <label for="fComment" data-t="comment"></label>
+    <textarea id="fComment" class="field" data-tp="comment_ph"></textarea>
     <div id="formErr" class="err hidden"></div>
   </div>
   <div class="box">
-    <div class="total-line"><span>Mahsulotlar</span><span id="coCount"></span></div>
-    <div class="total-line big"><span>Jami</span><span id="coTotal"></span></div>
+    <div class="total-line"><span data-t="items"></span><span id="coCount"></span></div>
+    <div class="total-line big"><span data-t="total"></span><span id="coTotal"></span></div>
   </div>
-  <div class="note">Yetkazib berish narxi operator bilan kelishiladi. To'lov — qabul qilishda naqd yoki karta orqali.</div>
+  <div class="note" data-t="delivery_note"></div>
 </section>
 
-<!-- MUVAFFAQIYAT -->
+<!-- ============ MUVAFFAQIYAT ============ -->
 <section id="view-success" class="hidden">
-  <div class="success">
+  <div class="center-card">
     <div class="e">✅</div>
-    <h2 id="successTitle">Buyurtma qabul qilindi!</h2>
-    <p style="color:var(--hint)">Operatorimiz tez orada siz bilan bog'lanadi.<br>Holatini “Buyurtmalarim” bo'limida kuzating.</p>
+    <h2 id="successTitle"></h2>
+    <p data-t="success_text"></p>
   </div>
 </section>
 
-<!-- BUYURTMALARIM -->
+<!-- ============ BUYURTMALARIM ============ -->
 <section id="view-orders" class="page hidden">
-  <h2>Buyurtmalarim</h2>
+  <h2 data-t="my_orders"></h2>
   <div id="ordersList"></div>
 </section>
 
-<div class="bar hidden" id="bar"><button id="barBtn"></button></div>
+<!-- ============ RO'YXATDAN O'TMAGAN ============ -->
+<section id="view-register" class="hidden">
+  <div class="center-card">
+    <div class="e">👋</div>
+    <h2 data-t="reg_title"></h2>
+    <p data-t="reg_text"></p>
+    <button class="add" id="backToBot" data-t="reg_btn"></button>
+  </div>
+</section>
+
+<div class="bar" id="bar"><button id="barBtn"></button></div>
 
 <script>
 (() => {
@@ -218,58 +267,122 @@
   const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY;
   const $ = (id) => document.getElementById(id);
 
-  // ---------- Holat ----------
-  const state = {
-    view: "home",
-    categories: [],
-    products: [],
-    cat: 0,
-    q: "",
-    cart: loadCart(),       // { productId: qty }
-    delivery: "delivery",
-    sending: false,
+  // ================= TARJIMALAR =================
+  const I18N = {
+    uz: {
+      search: "Mahsulot qidirish...", all: "Hammasi", add: "Savatchaga", add_long: "Savatga qo'shish", out: "Tugagan",
+      cart_view: "🛒 Savatni ko'rish", cart: "Savat", cart_empty: "Savat hozircha bo'sh", clear_cart: "Savatni tozalash",
+      total: "Jami", items: "Mahsulotlar", pcs: "{n} ta", to_checkout: "Rasmiylashtirish",
+      checkout_title: "Buyurtmani rasmiylashtirish", delivery: "🚚 Yetkazib berish", pickup: "🏪 Olib ketish",
+      name: "Ismingiz", phone: "Telefon raqam", address: "Manzil", address_ph: "Tuman, ko'cha, uy, mo'ljal",
+      comment: "Izoh (ixtiyoriy)", comment_ph: "Masalan: soat 18:00 dan keyin",
+      delivery_note: "Yetkazib berish narxi operator bilan kelishiladi. To'lov — qabul qilishda naqd yoki karta orqali.",
+      pickup_addr: "📍 Olib ketish manzili: {a}", order_btn: "Buyurtma berish", sending: "Yuborilmoqda...",
+      success_title: "Buyurtma #{id} qabul qilindi!", success_text: "Operatorimiz tez orada siz bilan bog'lanadi. Holatini “Buyurtmalarim” bo'limida kuzating.",
+      continue: "Xaridni davom ettirish", my_orders: "Buyurtmalarim", no_orders: "Hali buyurtmalar yo'q",
+      nothing: "Hech narsa topilmadi", load_err: "Ma'lumotlarni yuklab bo'lmadi. Internetni tekshirib, qayta oching.",
+      stock: "Omborda: {n} {u}", only: "Omborda faqat {n} {u} bor", min_order: "Minimal buyurtma: {s}",
+      err_name: "Ismingizni kiriting", err_phone: "Telefon raqamni to'liq kiriting", err_addr: "Yetkazib berish manzilini kiriting",
+      err_empty: "Savat bo'sh", open_tg: "Buyurtma berish uchun ilovani Telegram bot orqali oching",
+      reg_title: "Avval ro'yxatdan o'ting", reg_text: "Botda tilni tanlab, ismingiz va telefon raqamingizni yuboring — so'ng do'kon ochiladi.",
+      reg_btn: "Botga qaytish", demo: "DEMO rejim — Supabase ulanmagan, buyurtmalar saqlanmaydi",
+      st_new: "🆕 Yangi", st_confirmed: "✅ Tasdiqlandi", st_delivering: "🚚 Yo'lda", st_done: "📦 Yetkazildi", st_cancelled: "❌ Bekor qilindi",
+      currency: "so'm",
+    },
+    ru: {
+      search: "Поиск товаров...", all: "Все", add: "В корзину", add_long: "Добавить в корзину", out: "Нет в наличии",
+      cart_view: "🛒 Корзина", cart: "Корзина", cart_empty: "Корзина пока пуста", clear_cart: "Очистить корзину",
+      total: "Итого", items: "Товары", pcs: "{n} шт.", to_checkout: "Оформить заказ",
+      checkout_title: "Оформление заказа", delivery: "🚚 Доставка", pickup: "🏪 Самовывоз",
+      name: "Ваше имя", phone: "Номер телефона", address: "Адрес", address_ph: "Район, улица, дом, ориентир",
+      comment: "Комментарий (необязательно)", comment_ph: "Например: после 18:00",
+      delivery_note: "Стоимость доставки согласовывается с оператором. Оплата — при получении наличными или картой.",
+      pickup_addr: "📍 Адрес самовывоза: {a}", order_btn: "Оформить", sending: "Отправка...",
+      success_title: "Заказ #{id} принят!", success_text: "Оператор скоро свяжется с вами. Статус можно отслеживать в разделе «Мои заказы».",
+      continue: "Продолжить покупки", my_orders: "Мои заказы", no_orders: "Заказов пока нет",
+      nothing: "Ничего не найдено", load_err: "Не удалось загрузить данные. Проверьте интернет и откройте снова.",
+      stock: "В наличии: {n} {u}", only: "В наличии только {n} {u}", min_order: "Минимальный заказ: {s}",
+      err_name: "Введите имя", err_phone: "Введите номер телефона полностью", err_addr: "Введите адрес доставки",
+      err_empty: "Корзина пуста", open_tg: "Чтобы оформить заказ, откройте приложение через Telegram-бота",
+      reg_title: "Сначала зарегистрируйтесь", reg_text: "Выберите язык в боте и отправьте имя и номер телефона — после этого магазин откроется.",
+      reg_btn: "Вернуться в бот", demo: "ДЕМО режим — Supabase не подключён, заказы не сохраняются",
+      st_new: "🆕 Новый", st_confirmed: "✅ Подтверждён", st_delivering: "🚚 В пути", st_done: "📦 Доставлен", st_cancelled: "❌ Отменён",
+      currency: "сум",
+    },
+    en: {
+      search: "Search products...", all: "All", add: "Add to cart", add_long: "Add to cart", out: "Out of stock",
+      cart_view: "🛒 View cart", cart: "Cart", cart_empty: "Your cart is empty", clear_cart: "Clear cart",
+      total: "Total", items: "Items", pcs: "{n} pcs", to_checkout: "Checkout",
+      checkout_title: "Checkout", delivery: "🚚 Delivery", pickup: "🏪 Pickup",
+      name: "Your name", phone: "Phone number", address: "Address", address_ph: "District, street, building, landmark",
+      comment: "Comment (optional)", comment_ph: "E.g.: after 6 pm",
+      delivery_note: "Delivery cost is agreed with the operator. Payment on delivery, cash or card.",
+      pickup_addr: "📍 Pickup address: {a}", order_btn: "Place order", sending: "Sending...",
+      success_title: "Order #{id} received!", success_text: "Our operator will contact you shortly. Track the status in “My orders”.",
+      continue: "Continue shopping", my_orders: "My orders", no_orders: "No orders yet",
+      nothing: "Nothing found", load_err: "Couldn't load data. Check your connection and reopen.",
+      stock: "In stock: {n} {u}", only: "Only {n} {u} in stock", min_order: "Minimum order: {s}",
+      err_name: "Enter your name", err_phone: "Enter the full phone number", err_addr: "Enter the delivery address",
+      err_empty: "Cart is empty", open_tg: "Open the app through the Telegram bot to place an order",
+      reg_title: "Please register first", reg_text: "Choose a language in the bot and send your name and phone number — then the shop will open.",
+      reg_btn: "Back to bot", demo: "DEMO mode — Supabase not connected, orders are not saved",
+      st_new: "🆕 New", st_confirmed: "✅ Confirmed", st_delivering: "🚚 On the way", st_done: "📦 Delivered", st_cancelled: "❌ Cancelled",
+      currency: "UZS",
+    },
+  };
+  const UNITS = {
+    ru: { "dona": "шт", "to'plam": "набор", "paket": "пакет", "kg": "кг", "metr": "м", "litr": "л", "quti": "коробка" },
+    en: { "dona": "pcs", "to'plam": "set", "paket": "pack", "kg": "kg", "metr": "m", "litr": "L", "quti": "box" },
   };
 
-  // ---------- Yordamchilar ----------
-  const fmt = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+  function pickLang() {
+    const url = new URLSearchParams(location.search).get("lang");
+    let saved = null; try { saved = localStorage.getItem("xt_lang"); } catch {}
+    const tgl = inTG && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+    for (const l of [url, saved, tgl === "ru" ? "ru" : tgl === "en" ? "en" : null]) if (I18N[l]) return l;
+    return "uz";
+  }
+
+  // ================= HOLAT =================
+  const state = {
+    lang: pickLang(), view: "home", categories: [], products: [], cat: 0, q: "",
+    cart: loadCart(), delivery: "delivery", sending: false, sheet: null, profile: null,
+  };
+
+  const T = (k, v = {}) => {
+    let s = (I18N[state.lang][k] ?? I18N.uz[k] ?? k);
+    for (const [a, b] of Object.entries(v)) s = s.split(`{${a}}`).join(b);
+    return s;
+  };
+  const fmt = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + T("currency");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const unit = (u) => { u = u || "dona"; return (UNITS[state.lang] && UNITS[state.lang][u]) || u; };
+  const pName = (p) => (state.lang !== "uz" && p["name_" + state.lang]) || p.name;
+  const pDesc = (p) => (state.lang !== "uz" && p["description_" + state.lang]) || p.description || "";
+  const cName = (c) => (state.lang !== "uz" && c["name_" + state.lang]) || c.name;
   const haptic = (t = "light") => { try { tg.HapticFeedback.impactOccurred(t); } catch {} };
   const notify = (t) => { try { tg.HapticFeedback.notificationOccurred(t); } catch {} };
-  function toast(msg) {
-    const el = document.createElement("div");
-    el.className = "toast"; el.textContent = msg;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1800);
-  }
+  function toast(m) { const el = document.createElement("div"); el.className = "toast"; el.textContent = m; document.body.appendChild(el); setTimeout(() => el.remove(), 1900); }
   function loadCart() { try { return JSON.parse(localStorage.getItem("xt_cart") || "{}"); } catch { return {}; } }
   function saveCart() { try { localStorage.setItem("xt_cart", JSON.stringify(state.cart)); } catch {} }
   const product = (id) => state.products.find((p) => p.id == id);
-  const imgHtml = (p, emoji) => p.image_url
-    ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">`
-    : (emoji || catIcon(p.category_id));
-  const catIcon = (id) => (state.categories.find((c) => c.id == id) || {}).icon || "📦";
+  const imgHtml = (p) => p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : "📦";
   const maxQty = (p) => (p.stock == null ? 999 : p.stock);
+  const onSale = (p) => p.old_price && Number(p.old_price) > Number(p.price);
 
-  function cartItems() {
-    return Object.entries(state.cart)
-      .map(([id, qty]) => ({ p: product(id), qty }))
-      .filter((x) => x.p && x.qty > 0);
-  }
+  const cartItems = () => Object.entries(state.cart).map(([id, qty]) => ({ p: product(id), qty })).filter((x) => x.p && x.qty > 0);
   const cartCount = () => cartItems().reduce((s, x) => s + x.qty, 0);
   const cartTotal = () => cartItems().reduce((s, x) => s + x.qty * x.p.price, 0);
 
   function setQty(id, qty) {
-    const p = product(id);
-    if (!p) return;
+    const p = product(id); if (!p) return;
     qty = Math.max(0, Math.min(qty, maxQty(p)));
     if (qty === 0) delete state.cart[id]; else state.cart[id] = qty;
-    if (p.stock != null && qty === p.stock) toast(`Omborda faqat ${p.stock} ${p.unit || "dona"} bor`);
-    saveCart();
-    haptic();
-    refresh();
+    if (p.stock != null && qty === p.stock) toast(T("only", { n: p.stock, u: unit(p.unit) }));
+    saveCart(); haptic(); refresh();
   }
 
-  // ---------- Ma'lumot yuklash ----------
+  // ================= TARMOQ =================
   async function api(path) {
     const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/${path}`, {
       headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}` },
@@ -284,15 +397,14 @@
       body: JSON.stringify({ initData: tg ? tg.initData : "", ...body }),
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || "Xatolik yuz berdi");
+    if (!r.ok) throw new Error(data.error || "Error");
     return data;
   }
 
   async function loadData() {
     $("grid").innerHTML = '<div class="skeleton"></div>'.repeat(4);
     if (DEMO) {
-      const d = demoData();
-      state.categories = d.categories; state.products = d.products;
+      const d = demoData(); state.categories = d.categories; state.products = d.products;
     } else {
       try {
         const [cats, prods] = await Promise.all([
@@ -302,82 +414,74 @@
         state.categories = cats; state.products = prods;
       } catch (e) {
         console.error(e);
-        $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e">⚠️</div>Ma'lumotlarni yuklab bo'lmadi.<br>Internetni tekshirib, qayta oching.</div>`;
+        $("grid").innerHTML = `<div class="empty"><div class="e">⚠️</div>${esc(T("load_err"))}</div>`;
         return;
       }
     }
-    // savatdan sotuvda yo'q mahsulotlarni tozalash
     for (const id of Object.keys(state.cart)) if (!product(id)) delete state.cart[id];
-    saveCart();
-    refresh();
+    saveCart(); refresh();
   }
 
-  // ---------- Chizish ----------
+  // ================= CHIZISH =================
+  function applyStatic() {
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
+    document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = T(el.dataset.tp)));
+    $("q").placeholder = T("search");
+    $("langBtn").textContent = state.lang.toUpperCase();
+    document.querySelectorAll("#langMenu button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
+    $("demoBanner").textContent = T("demo");
+  }
+
   function renderChips() {
-    const all = [{ id: 0, name: "Hammasi", icon: "🏠" }, ...state.categories];
-    $("chips").innerHTML = all
-      .map((c) => `<button class="chip ${c.id == state.cat ? "active" : ""}" data-cat="${c.id}">${esc(c.icon || "")} ${esc(c.name)}</button>`)
-      .join("");
+    const all = [{ id: 0, name: T("all") }, ...state.categories];
+    $("chips").innerHTML = all.map((c) =>
+      `<button class="chip ${c.id == state.cat ? "active" : ""}" data-cat="${c.id}">${c.id ? esc(cName(c)) : esc(c.name)}</button>`).join("");
   }
 
-  function stepperHtml(p, qty) {
-    return `<div class="stepper"><button data-dec="${p.id}">−</button><span>${qty}</span><button data-inc="${p.id}">+</button></div>`;
-  }
+  const stepper = (p, qty) => `<div class="stepper"><button data-dec="${p.id}">−</button><span>${qty}</span><button data-inc="${p.id}">+</button></div>`;
 
   function renderGrid() {
     const q = state.q.trim().toLowerCase();
-    const list = state.products.filter((p) =>
-      (!state.cat || p.category_id == state.cat) &&
-      (!q || p.name.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)));
-    if (!list.length) {
-      $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e">🔎</div>Hech narsa topilmadi</div>`;
-      return;
-    }
+    const match = (p) => !q || [p.name, p.name_ru, p.name_en, p.description].some((s) => s && s.toLowerCase().includes(q));
+    const list = state.products.filter((p) => (!state.cat || p.category_id == state.cat) && match(p));
+    if (!list.length) { $("grid").innerHTML = `<div class="empty"><div class="e">🔎</div>${esc(T("nothing"))}</div>`; return; }
     $("grid").innerHTML = list.map((p) => {
       const qty = state.cart[p.id] || 0;
-      const sale = p.old_price && Number(p.old_price) > Number(p.price)
-        ? `<span class="sale">−${Math.round(100 - (p.price / p.old_price) * 100)}%</span>` : "";
-      const action = p.stock === 0 ? `<div class="out">Tugagan</div>`
-        : qty ? stepperHtml(p, qty) : `<button class="add" data-inc="${p.id}">Savatga</button>`;
+      const action = p.stock === 0 ? `<div class="out">${esc(T("out"))}</div>`
+        : qty ? stepper(p, qty) : `<button class="add" data-inc="${p.id}">${esc(T("add"))}</button>`;
       return `<div class="card">
-        <div class="img" data-open="${p.id}">${imgHtml(p)}${sale}</div>
-        <div class="body">
-          <div class="name" data-open="${p.id}">${esc(p.name)}</div>
-          <div class="price">${fmt(p.price)}${p.old_price && Number(p.old_price) > Number(p.price) ? `<span class="old">${fmt(p.old_price)}</span>` : ""}
-            <span class="unit">/ ${esc(p.unit || "dona")}</span></div>
-          ${action}
-        </div></div>`;
+        <div class="pimg" data-open="${p.id}">${imgHtml(p)}${onSale(p) ? `<span class="sale">−${Math.round(100 - (p.price / p.old_price) * 100)}%</span>` : ""}</div>
+        <div class="pname" data-open="${p.id}">${esc(pName(p))}</div>
+        <div class="pprice">${onSale(p) ? `<span class="old">${fmt(p.old_price)}</span>` : ""}${fmt(p.price)}</div>
+        ${action}
+      </div>`;
     }).join("");
   }
 
   function renderCart() {
     const items = cartItems();
-    if (!items.length) {
-      $("cartList").innerHTML = `<div class="empty"><div class="e">🛒</div>Savat hozircha bo'sh</div>`;
-      return;
-    }
+    if (!items.length) { $("cartList").innerHTML = `<div class="empty"><div class="e">🛒</div>${esc(T("cart_empty"))}</div>`; return; }
     $("cartList").innerHTML = `<div class="box">${items.map(({ p, qty }) => `
       <div class="row">
         <div class="thumb">${imgHtml(p)}</div>
-        <div class="info"><div class="n">${esc(p.name)}</div>
-          <div class="price">${fmt(p.price * qty)} <span class="unit">· ${fmt(p.price)} / ${esc(p.unit || "dona")}</span></div></div>
-        ${stepperHtml(p, qty)}
+        <div class="info"><div class="n">${esc(pName(p))}</div>
+          <div class="p">${fmt(p.price * qty)}</div><div class="u">${fmt(p.price)} / ${esc(unit(p.unit))}</div></div>
+        ${stepper(p, qty)}
       </div>`).join("")}</div>
-      <div class="box"><div class="total-line big"><span>Jami</span><span>${fmt(cartTotal())}</span></div></div>
-      ${CFG.MIN_ORDER && cartTotal() < CFG.MIN_ORDER ? `<div class="note">Minimal buyurtma: ${fmt(CFG.MIN_ORDER)}</div>` : ""}
-      <button class="link-btn" id="clearCart" style="color:var(--danger)">Savatni tozalash</button>`;
+      <div class="box"><div class="total-line big"><span>${esc(T("total"))}</span><span>${fmt(cartTotal())}</span></div></div>
+      ${CFG.MIN_ORDER && cartTotal() < CFG.MIN_ORDER ? `<div class="note">${esc(T("min_order", { s: fmt(CFG.MIN_ORDER) }))}</div>` : ""}
+      <button class="text-btn" id="clearCart">🗑 ${esc(T("clear_cart"))}</button>`;
   }
 
   function renderCheckout() {
-    $("coCount").textContent = `${cartCount()} ta`;
+    $("coCount").textContent = T("pcs", { n: cartCount() });
     $("coTotal").textContent = fmt(cartTotal());
     [...$("deliverySeg").children].forEach((b) => b.classList.toggle("active", b.dataset.v === state.delivery));
     $("addrWrap").classList.toggle("hidden", state.delivery === "pickup");
     $("pickupNote").classList.toggle("hidden", state.delivery !== "pickup");
-    $("pickupNote").textContent = `📍 Olib ketish manzili: ${CFG.PICKUP_ADDRESS || ""}`;
+    $("pickupNote").textContent = T("pickup_addr", { a: CFG.PICKUP_ADDRESS || "" });
   }
-
-  const STATUS = { new: "🆕 Yangi", confirmed: "✅ Tasdiqlandi", delivering: "🚚 Yo'lda", done: "📦 Yetkazildi", cancelled: "❌ Bekor qilindi" };
 
   async function renderOrders() {
     const box = $("ordersList");
@@ -385,155 +489,113 @@
     let orders = [];
     try {
       if (DEMO) orders = JSON.parse(localStorage.getItem("xt_demo_orders") || "[]");
-      else if (!inTG) throw new Error("Buyurtmalarni ko'rish uchun ilovani Telegram orqali oching");
+      else if (!inTG) throw new Error(T("open_tg"));
       else orders = (await fn("my-orders", {})).orders;
-    } catch (e) {
-      box.innerHTML = `<div class="empty"><div class="e">⚠️</div>${esc(e.message)}</div>`;
-      return;
-    }
-    if (!orders.length) {
-      box.innerHTML = `<div class="empty"><div class="e">🧾</div>Hali buyurtmalar yo'q</div>`;
-      return;
-    }
+    } catch (e) { box.innerHTML = `<div class="empty"><div class="e">⚠️</div>${esc(e.message)}</div>`; return; }
+    if (!orders.length) { box.innerHTML = `<div class="empty"><div class="e">🧾</div>${esc(T("no_orders"))}</div>`; return; }
     box.innerHTML = orders.map((o) => `
       <div class="order">
-        <div class="top"><b>#${o.id}</b><span class="st">${STATUS[o.status] || o.status}</span></div>
-        <div class="unit">${new Date(o.created_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}</div>
+        <div class="top"><b>#${o.id}</b><span class="st">${esc(T("st_" + o.status))}</span></div>
+        <div class="muted">${new Date(o.created_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}</div>
         <ul>${(o.order_items || []).map((i) => `<li>${esc(i.name)} — ${i.qty} × ${fmt(i.price)}</li>`).join("")}</ul>
-        <div class="price">Jami: ${fmt(o.total)}</div>
+        <div class="sum">${esc(T("total"))}: ${fmt(o.total)}</div>
       </div>`).join("");
   }
 
-  // ---------- Mahsulot oynasi ----------
+  // ================= MAHSULOT OYNASI =================
   function openProduct(id) {
-    const p = product(id);
-    if (!p) return;
+    const p = product(id); if (!p) return;
     haptic();
     const ov = document.createElement("div");
     ov.className = "overlay";
-    ov.innerHTML = `<div class="sheet" style="position:relative">
-        <button class="icon-btn close" data-close>✕</button>
-        <div class="big-img">${imgHtml(p)}</div>
+    ov.innerHTML = `<div class="sheet">
+        <button class="close" data-close>✕</button>
+        <div class="big">${imgHtml(p)}</div>
         <div class="content">
-          <h3>${esc(p.name)}</h3>
-          <div class="price" style="font-size:20px">${fmt(p.price)}
-            ${p.old_price && Number(p.old_price) > Number(p.price) ? `<span class="old">${fmt(p.old_price)}</span>` : ""}
-            <span class="unit">/ ${esc(p.unit || "dona")}</span></div>
-          ${p.stock != null ? `<div class="unit" style="margin-top:4px">Omborda: ${p.stock} ${esc(p.unit || "dona")}</div>` : ""}
-          ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
+          <h3>${esc(pName(p))}</h3>
+          <div class="pp">${fmt(p.price)} <span class="muted">/ ${esc(unit(p.unit))}</span></div>
+          ${onSale(p) ? `<div class="muted" style="text-decoration:line-through">${fmt(p.old_price)}</div>` : ""}
+          ${p.stock != null ? `<div class="muted" style="margin-top:4px">${esc(T("stock", { n: p.stock, u: unit(p.unit) }))}</div>` : ""}
+          ${pDesc(p) ? `<div class="desc">${esc(pDesc(p))}</div>` : ""}
           <div id="sheetAction" style="margin-top:16px"></div>
         </div></div>`;
-    const drawAction = () => {
+    const draw = () => {
       const qty = state.cart[p.id] || 0;
-      ov.querySelector("#sheetAction").innerHTML = p.stock === 0 ? `<div class="out">Tugagan</div>`
-        : qty ? stepperHtml(p, qty) : `<button class="add" style="width:100%;padding:12px" data-inc="${p.id}">Savatga qo'shish</button>`;
+      ov.querySelector("#sheetAction").innerHTML = p.stock === 0 ? `<div class="out">${esc(T("out"))}</div>`
+        : qty ? stepper(p, qty) : `<button class="add" style="width:100%;padding:13px" data-inc="${p.id}">${esc(T("add_long"))}</button>`;
     };
-    drawAction();
+    draw();
     ov.addEventListener("click", (e) => {
       if (e.target === ov || e.target.closest("[data-close]")) return closeSheet();
-      const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
-      if (inc) setQty(p.id, (state.cart[p.id] || 0) + 1);
-      if (dec) setQty(p.id, (state.cart[p.id] || 0) - 1);
-      drawAction();
+      if (e.target.closest("[data-inc]")) setQty(p.id, (state.cart[p.id] || 0) + 1);
+      if (e.target.closest("[data-dec]")) setQty(p.id, (state.cart[p.id] || 0) - 1);
+      draw();
     });
     document.body.appendChild(ov);
-    state.sheet = ov;
-    updateNav();
+    state.sheet = ov; updateNav();
   }
-  function closeSheet() {
-    if (state.sheet) { state.sheet.remove(); state.sheet = null; }
-    updateNav();
-  }
+  function closeSheet() { if (state.sheet) { state.sheet.remove(); state.sheet = null; } updateNav(); }
 
-  // ---------- Navigatsiya ----------
+  // ================= NAVIGATSIYA =================
+  const VIEWS = ["home", "cart", "checkout", "success", "orders", "register"];
   function go(view) {
     closeSheet();
     state.view = view;
-    for (const v of ["home", "cart", "checkout", "success", "orders"]) $("view-" + v).classList.toggle("hidden", v !== view);
+    VIEWS.forEach((v) => $("view-" + v).classList.toggle("hidden", v !== view));
     window.scrollTo(0, 0);
     if (view === "orders") renderOrders();
     refresh();
   }
-
   function back() {
     if (state.sheet) return closeSheet();
     if (state.view === "checkout") return go("cart");
     go("home");
   }
 
-  function mainButtonSpec() {
-    if (state.sheet) {
-      const n = cartCount();
-      return n ? { text: `Savatga o'tish · ${fmt(cartTotal())}`, action: () => go("cart") } : null;
-    }
+  function barSpec() {
+    const n = cartCount();
+    const cartLabel = `${T("cart_view")} (${fmt(cartTotal())})`;
+    if (state.sheet) return { html: esc(cartLabel) + (n ? `<span class="count">${n}</span>` : ""), action: () => go("cart") };
     switch (state.view) {
-      case "home": {
-        const n = cartCount();
-        return n ? { text: `Savat (${n}) · ${fmt(cartTotal())}`, action: () => go("cart") } : null;
-      }
+      case "home": return { html: esc(cartLabel) + (n ? `<span class="count">${n}</span>` : ""), action: () => go("cart") };
       case "cart":
-        if (!cartCount()) return null;
-        if (CFG.MIN_ORDER && cartTotal() < CFG.MIN_ORDER) return null;
-        return { text: "Rasmiylashtirish", action: () => go("checkout") };
-      case "checkout":
-        return { text: state.sending ? "Yuborilmoqda..." : `Buyurtma berish · ${fmt(cartTotal())}`, action: submitOrder };
-      case "success":
-        return { text: "Xaridni davom ettirish", action: () => go("home") };
-      default:
-        return null;
+        if (!n || (CFG.MIN_ORDER && cartTotal() < CFG.MIN_ORDER)) return null;
+        return { html: esc(`${T("to_checkout")} · ${fmt(cartTotal())}`), action: () => go("checkout") };
+      case "checkout": return { html: esc(state.sending ? T("sending") : `${T("order_btn")} · ${fmt(cartTotal())}`), action: submitOrder };
+      case "success": return { html: esc(T("continue")), action: () => go("home") };
+      default: return null;
     }
   }
-
-  let currentAction = null;
+  let barAction = null;
   function updateNav() {
-    const spec = mainButtonSpec();
-    currentAction = spec && spec.action;
-    const isHome = state.view === "home" && !state.sheet;
-    if (inTG) {
-      if (spec) {
-        tg.MainButton.setText(spec.text);
-        tg.MainButton.show();
-        state.sending ? tg.MainButton.showProgress() : tg.MainButton.hideProgress();
-      } else tg.MainButton.hide();
-      isHome ? tg.BackButton.hide() : tg.BackButton.show();
-    } else {
-      $("bar").classList.toggle("hidden", !spec);
-      if (spec) { $("barBtn").textContent = spec.text; $("barBtn").disabled = state.sending; }
-    }
+    const spec = barSpec();
+    barAction = spec && spec.action;
+    $("bar").classList.toggle("hidden", !spec);
+    if (spec) { $("barBtn").innerHTML = spec.html; $("barBtn").disabled = state.sending; }
+    if (inTG) (state.view === "home" || state.view === "register") && !state.sheet ? tg.BackButton.hide() : tg.BackButton.show();
   }
 
   function refresh() {
-    const n = cartCount();
-    $("cartBadge").textContent = n;
-    $("cartBadge").classList.toggle("hidden", !n);
+    applyStatic();
     if (state.view === "home") { renderChips(); renderGrid(); }
     if (state.view === "cart") renderCart();
     if (state.view === "checkout") renderCheckout();
     updateNav();
   }
 
-  // ---------- Buyurtma yuborish ----------
-  function showErr(msg) {
-    $("formErr").textContent = msg;
-    $("formErr").classList.remove("hidden");
-    notify("error");
-  }
-
+  // ================= BUYURTMA =================
+  function showErr(m) { $("formErr").textContent = m; $("formErr").classList.remove("hidden"); notify("error"); }
   async function submitOrder() {
     if (state.sending) return;
     $("formErr").classList.add("hidden");
     const customer = {
-      name: $("fName").value.trim(),
-      phone: $("fPhone").value.trim(),
-      address: $("fAddr").value.trim(),
-      comment: $("fComment").value.trim(),
-      delivery_type: state.delivery,
+      name: $("fName").value.trim(), phone: $("fPhone").value.trim(),
+      address: $("fAddr").value.trim(), comment: $("fComment").value.trim(), delivery_type: state.delivery,
     };
-    if (!customer.name) return showErr("Ismingizni kiriting");
-    if (customer.phone.replace(/\D/g, "").length < 9) return showErr("Telefon raqamni to'liq kiriting");
-    if (state.delivery === "delivery" && !customer.address) return showErr("Yetkazib berish manzilini kiriting");
-    if (!cartCount()) return showErr("Savat bo'sh");
-
+    if (!customer.name) return showErr(T("err_name"));
+    if (customer.phone.replace(/\D/g, "").length < 9) return showErr(T("err_phone"));
+    if (state.delivery === "delivery" && !customer.address) return showErr(T("err_addr"));
+    if (!cartCount()) return showErr(T("err_empty"));
     try { localStorage.setItem("xt_customer", JSON.stringify({ name: customer.name, phone: customer.phone, address: customer.address })); } catch {}
 
     const items = cartItems().map(({ p, qty }) => ({ product_id: p.id, qty }));
@@ -545,104 +607,110 @@
         const orders = JSON.parse(localStorage.getItem("xt_demo_orders") || "[]");
         res = { order_id: 1000 + orders.length + 1, total: cartTotal() };
         orders.unshift({ id: res.order_id, total: res.total, status: "new", created_at: new Date().toISOString(),
-          order_items: cartItems().map(({ p, qty }) => ({ name: p.name, price: p.price, qty })) });
+          order_items: cartItems().map(({ p, qty }) => ({ name: pName(p), price: p.price, qty })) });
         localStorage.setItem("xt_demo_orders", JSON.stringify(orders));
       } else {
-        if (!inTG) throw new Error("Buyurtma berish uchun ilovani Telegram bot orqali oching");
+        if (!inTG) throw new Error(T("open_tg"));
         res = await fn("create-order", { customer, items });
       }
       state.cart = {}; saveCart();
-      $("successTitle").textContent = `Buyurtma #${res.order_id} qabul qilindi!`;
+      $("successTitle").textContent = T("success_title", { id: res.order_id });
       notify("success");
       state.sending = false;
       go("success");
     } catch (e) {
-      state.sending = false;
-      showErr(e.message);
-      updateNav();
-      if (!DEMO) loadData();   // narx/qoldiq o'zgargan bo'lishi mumkin
+      state.sending = false; showErr(e.message); updateNav();
+      if (!DEMO) loadData();
     }
   }
 
-  // ---------- Hodisalar ----------
+  // ================= HODISALAR =================
   document.addEventListener("click", (e) => {
     const t = e.target;
+    if (!t.closest("#langMenu") && !t.closest("#langBtn")) $("langMenu").classList.add("hidden");
+    if (state.sheet) return;
     const chip = t.closest("[data-cat]");
     if (chip) { state.cat = Number(chip.dataset.cat); haptic(); refresh(); return; }
-    if (state.sheet) return;   // oyna o'z hodisalarini o'zi boshqaradi
     const inc = t.closest("[data-inc]"), dec = t.closest("[data-dec]"), open = t.closest("[data-open]");
     if (inc) return setQty(inc.dataset.inc, (state.cart[inc.dataset.inc] || 0) + 1);
     if (dec) return setQty(dec.dataset.dec, (state.cart[dec.dataset.dec] || 0) - 1);
     if (open) return openProduct(open.dataset.open);
     if (t.closest("#clearCart")) { state.cart = {}; saveCart(); refresh(); }
   });
-  $("cartBtn").onclick = () => go("cart");
   $("ordersBtn").onclick = () => go("orders");
-  $("q").addEventListener("input", (e) => { state.q = e.target.value; renderGrid(); });
-  $("deliverySeg").addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    state.delivery = b.dataset.v; haptic(); renderCheckout();
-  });
-  $("barBtn").onclick = () => currentAction && currentAction();
+  $("langBtn").onclick = () => $("langMenu").classList.toggle("hidden");
+  $("langMenu").onclick = (e) => {
+    const b = e.target.closest("[data-lang]"); if (!b) return;
+    state.lang = b.dataset.lang;
+    try { localStorage.setItem("xt_lang", state.lang); } catch {}
+    $("langMenu").classList.add("hidden");
+    haptic(); refresh();
+    if (inTG && !DEMO) fn("profile", { lang: state.lang }).catch(() => {});   // bot ham shu tilda yozsin
+  };
+  $("q").addEventListener("input", (e) => { state.q = e.target.value; $("qClear").classList.toggle("hidden", !state.q); renderGrid(); });
+  $("qClear").onclick = () => { $("q").value = ""; state.q = ""; $("qClear").classList.add("hidden"); renderGrid(); };
+  $("deliverySeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.delivery = b.dataset.v; haptic(); renderCheckout(); });
+  $("barBtn").onclick = () => barAction && barAction();
+  $("backToBot").onclick = () => { try { tg.close(); } catch {} };
 
-  // ---------- Telegram sozlash ----------
+  // ================= TELEGRAM =================
   if (tg) {
-    tg.ready();
-    tg.expand();
-    try { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch {}
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("#1b2a4a"); tg.setBackgroundColor("#2d3e56"); tg.setBottomBarColor && tg.setBottomBarColor("#1b2a4a"); } catch {}
     try { tg.disableVerticalSwipes(); } catch {}
-    tg.MainButton.onClick(() => currentAction && currentAction());
     tg.BackButton.onClick(back);
   }
 
-  // Mijoz ma'lumotlarini oldindan to'ldirish
-  (function prefill() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem("xt_customer") || "{}"); } catch {}
+  function prefill() {
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem("xt_customer") || "{}"); } catch {}
+    const pr = state.profile || {};
     const u = inTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    $("fName").value = saved.name || (u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "");
-    $("fPhone").value = saved.phone || "";
+    $("fName").value = saved.name || pr.name || (u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "");
+    $("fPhone").value = saved.phone || pr.phone || "";
     $("fAddr").value = saved.address || "";
-    if (inTG && tg.requestContact && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) {
-      $("sharePhone").classList.remove("hidden");
-      $("sharePhone").onclick = () => tg.requestContact((ok, res) => {
-        const ph = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
-        if (ph) $("fPhone").value = ph.startsWith("+") ? ph : "+" + ph;
-      });
-    }
-  })();
+  }
 
   $("shopName").textContent = CFG.SHOP_NAME || "Xozmag Toshkent";
-  $("shopTag").textContent = CFG.SHOP_TAGLINE || "";
   document.title = CFG.SHOP_NAME || "Xozmag Toshkent";
   if (DEMO) $("demoBanner").classList.remove("hidden");
 
-  // ---------- Demo ma'lumotlar ----------
+  // ================= DEMO =================
   function demoData() {
     const categories = [
-      { id: 1, name: "Oshxona", icon: "🍳" }, { id: 2, name: "Tozalash", icon: "🧽" },
-      { id: 3, name: "Asboblar", icon: "🔧" }, { id: 4, name: "Elektr", icon: "💡" },
-      { id: 5, name: "Santexnika", icon: "🚿" }, { id: 6, name: "Bog'", icon: "🌿" },
+      { id: 1, name: "Parfumeriya", name_ru: "Парфюмерия", name_en: "Perfumery" },
+      { id: 2, name: "Qurilish", name_ru: "Стройка", name_en: "Construction" },
+      { id: 3, name: "Chinni", name_ru: "Фарфор", name_en: "Porcelain" },
+      { id: 4, name: "10 ming", name_ru: "10 тысяч", name_en: "10K deals" },
     ];
-    const P = (id, category_id, name, price, unit, extra = {}) => ({ id, category_id, name, price, unit, description: "", stock: null, ...extra });
+    const P = (id, category_id, name, name_ru, name_en, price, extra = {}) =>
+      ({ id, category_id, name, name_ru, name_en, price, unit: "dona", description: "", stock: null, ...extra });
     const products = [
-      P(1, 1, "Teflon tova 26 sm", 145000, "dona", { old_price: 175000, description: "Yopishmaydigan qoplama, gaz va elektr plitalar uchun." }),
-      P(2, 1, "Qozon 6 litr, cho'yan", 320000, "dona", { stock: 4 }),
-      P(3, 1, "Pichoqlar to'plami (5 ta)", 189000, "to'plam"),
-      P(4, 2, "Idish yuvish vositasi 1 L", 18000, "dona"),
-      P(5, 2, "Pol yuvish shvabrasi", 65000, "dona", { old_price: 80000 }),
-      P(6, 2, "Axlat paketi 60 L (20 ta)", 14000, "paket"),
-      P(7, 3, "Bolg'a 500 g", 42000, "dona"),
-      P(8, 3, "Otvyortkalar to'plami", 58000, "to'plam", { stock: 0 }),
-      P(9, 4, "LED lampa 12W E27", 12000, "dona", { description: "Iliq oq yorug'lik, 3000K." }),
-      P(10, 4, "Uzaytirgich 5 m, 4 rozetka", 75000, "dona"),
-      P(11, 5, "Oshxona smesitel", 260000, "dona"),
-      P(12, 6, "Bog' shlangi 20 m", 98000, "dona"),
+      P(1, 3, "Piyola Paxtagul", "Пиала Пахтагуль", "Paxtagul bowl set", 230000, { unit: "to'plam", description: "An'anaviy paxtagul naqshli chinni piyolalar to'plami." }),
+      P(2, 1, "Suyuq Sovun 5L", "Жидкое мыло 5 л", "Liquid soap 5L", 10000, { old_price: 13000 }),
+      P(3, 2, "Tosh Bo'yoq", "Краска «Тош»", "Stone paint", 50000, { unit: "litr", stock: 12 }),
+      P(4, 4, "Gubka to'plami", "Набор губок", "Sponge set", 10000, { unit: "to'plam" }),
+      P(5, 3, "Choynak 1.2L", "Чайник 1,2 л", "Teapot 1.2L", 85000),
+      P(6, 2, "Shpatel 10 sm", "Шпатель 10 см", "Putty knife 10 cm", 10000, { stock: 0 }),
     ];
     return { categories, products };
   }
 
-  loadData();
+  // ================= START =================
+  async function init() {
+    applyStatic();
+    if (inTG && !DEMO) {
+      try {
+        const pr = await fn("profile", {});
+        state.profile = pr;
+        if (pr.lang && !new URLSearchParams(location.search).get("lang") && I18N[pr.lang]) state.lang = pr.lang;
+        if (!pr.registered) { prefill(); go("register"); return; }
+      } catch (e) { console.warn("profile", e); }
+    }
+    prefill();
+    go("home");
+    loadData();
+  }
+  init();
 })();
 </script>
 </body>

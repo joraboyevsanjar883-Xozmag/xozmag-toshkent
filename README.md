@@ -8,9 +8,17 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `admin.html` | Admin panel: mahsulotlar (rasm bilan), kategoriyalar, buyurtmalar va statuslar |
 | `config.js` | Do'kon nomi, telefon, Supabase manzili va ochiq kaliti |
 | `supabase/schema.sql` | Baza jadvallari, xavfsizlik qoidalari, rasm saqlash joyi |
+| `supabase/migrations/002_customers_i18n.sql` | Mijozlar jadvali va 3 til (schema.sql'ni oldin ishga tushirganlar uchun) |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
-**Ishlash tartibi:** mijoz botda "🛒 Do'konni ochish" tugmasini bosadi → katalogdan tanlaydi → buyurtma beradi → sizga Telegram'da xabar keladi → admin panelda statusni o'zgartirasiz → mijozga avtomatik xabar boradi.
+**Ishlash tartibi:**
+1. Mijoz botga `/start` yozadi → **til tanlaydi** (🇺🇿 O'zbekcha / 🇷🇺 Русский / 🇬🇧 English).
+2. Bot **ism** so'raydi, keyin **telefon raqam** so'raydi (📱 tugma yoki qo'lda yozish).
+3. Ro'yxatdan o'tgach "🛒 Do'konni ochish" tugmasi chiqadi. Mini App mijoz tanlagan tilda ochiladi: tepada qidiruv, ostida kategoriyalar, pastda mahsulotlar.
+4. Mijoz buyurtma beradi → sizga Telegram'da xabar keladi → admin panelda statusni o'zgartirasiz → mijozga o'z tilida xabar boradi.
+
+Bot buyruqlari: `/start`, `/lang` (tilni o'zgartirish), `/id` (chat ID).
+Ro'yxatdan o'tmagan foydalanuvchi Mini App'ni ochsa, "Avval ro'yxatdan o'ting" oynasi chiqadi.
 
 > `config.js` bo'sh bo'lsa, `index.html` **DEMO rejimida** ochiladi (namuna mahsulotlar bilan). Dizaynni darrov ko'rish uchun qulay.
 
@@ -34,6 +42,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 ### 3. Supabase — baza
 1. [supabase.com](https://supabase.com) da ro'yxatdan o'ting → **New project** (region: Frankfurt yoki eng yaqini).
 2. *SQL Editor → New query* → `supabase/schema.sql` ichidagini to'liq nusxalab qo'ying → **Run**.
+   (Agar `schema.sql` ni avvalroq ishga tushirgan bo'lsangiz, endi faqat `supabase/migrations/002_customers_i18n.sql` ni **Run** qiling.)
 3. *Project Settings → API* (yoki *API Keys*) dan ikkita qiymatni oling va `config.js` ga yozing:
    - `SUPABASE_URL` — `https://xxxx.supabase.co`
    - `SUPABASE_ANON_KEY` — **anon public** (yoki **publishable**) kalit.
@@ -62,6 +71,7 @@ npx supabase functions deploy create-order --no-verify-jwt
 npx supabase functions deploy my-orders    --no-verify-jwt
 npx supabase functions deploy order-status --no-verify-jwt
 npx supabase functions deploy bot-webhook  --no-verify-jwt
+npx supabase functions deploy profile      --no-verify-jwt
 ```
 
 ### 6. Botni serverga ulash (webhook)
@@ -85,6 +95,8 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/func
 
 ## Kundalik ish
 - **Mahsulot qo'shish:** `admin.html` → Mahsulotlar → *+ Mahsulot qo'shish*. Rasm telefondan ham yuklanadi, avtomatik kichraytiriladi.
+- **3 til:** mahsulot va kategoriyaning ruscha/inglizcha nomini kiritsangiz, mijoz o'z tilida ko'radi. Bo'sh qolsa, o'zbekchasi chiqadi.
+- **Mijozlar:** *👥 Mijozlar* bo'limida ro'yxatdan o'tganlarning ismi, telefoni va tili ko'rinadi.
 - **Chegirma:** "Eski narx" ga avvalgi narxni yozing. Katalogda `−17%` belgisi chiqadi.
 - **Qoldiq:** son yozsangiz, har buyurtmada avtomatik kamayadi, 0 bo'lsa "Tugagan" deb ko'rsatiladi. Bo'sh qoldirsangiz, cheklanmagan bo'ladi.
 - **Bekor qilish:** buyurtma "Bekor qilindi" bo'lsa, mahsulotlar omborga qaytadi.

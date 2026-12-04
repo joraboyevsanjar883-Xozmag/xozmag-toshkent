@@ -1,6 +1,6 @@
 // Admin buyurtma statusini o'zgartiradi va mijozga Telegram'da xabar boradi
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { adminDb, cors, esc, json, sendMessage, SHOP_NAME, STATUS_LABEL } from "../_shared/common.ts";
+import { adminDb, asLang, cors, esc, json, sendMessage, SHOP_NAME, STATUS_LABEL, t } from "../_shared/common.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -29,9 +29,11 @@ Deno.serve(async (req) => {
     .single();
   if (error || !order) return json({ error: "Buyurtma topilmadi" }, 404);
 
+  const { data: cust } = await db.from("customers").select("lang").eq("tg_id", order.tg_user_id).maybeSingle();
+  const lang = asLang(cust?.lang);
   await sendMessage(
     order.tg_user_id,
-    `<b>${esc(SHOP_NAME)}</b>\nBuyurtma #${order.id}: ${STATUS_LABEL[status]}`,
+    t(lang, "order_status", { shop: esc(SHOP_NAME), id: order.id, status: t(lang, "st_" + status) }),
   );
 
   return json({ ok: true });
