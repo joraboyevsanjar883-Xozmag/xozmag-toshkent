@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5b3cf5">
+<link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Admin — Xozmag Toshkent</title>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -72,7 +74,7 @@
 
   /* -------- Layout -------- */
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
-  .logo .mk { width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 17px; }
+  .logo .mk { width: 36px; height: 36px; border-radius: 10px; display: block; flex: none; }
   .logo small { display: block; font-size: 11.5px; color: var(--hint); font-weight: 500; }
   .side { position: fixed; left: 0; top: 0; bottom: 0; width: var(--side); background: var(--card); border-right: 1px solid var(--line);
     display: flex; flex-direction: column; padding: 18px 12px; z-index: 30; }
@@ -363,7 +365,7 @@
     if (!S.session) return showLogin();
     const { data: adm } = await sb.from("admins").select("user_id").eq("user_id", S.session.user.id).maybeSingle();
     if (!adm) {
-      root.innerHTML = `<div class="auth"><div class="auth-card"><div class="logo"><div class="mk">🏠</div><div>${esc(SHOP)}<small>Admin panel</small></div></div>
+      root.innerHTML = `<div class="auth"><div class="auth-card"><div class="logo"><img class="mk" src="assets/logo-icon.svg" alt=""><div>${esc(SHOP)}<small>Admin panel</small></div></div>
         <h1>Ruxsat yo'q</h1><p>Bu akkaunt admin emas. Supabase › SQL Editor'da bajaring:</p>
         <p><code>insert into public.admins (user_id) values ('${esc(S.session.user.id)}');</code></p>
         <button class="btn" id="lo" style="margin-top:10px">Chiqish</button></div></div>`;
@@ -375,7 +377,7 @@
   }
   function showLogin() {
     root.innerHTML = `<div class="auth"><form class="auth-card" id="lf">
-      <div class="logo"><div class="mk">🏠</div><div>${esc(SHOP)}<small>Admin panel</small></div></div>
+      <div class="logo"><img class="mk" src="assets/logo-icon.svg" alt=""><div>${esc(SHOP)}<small>Admin panel</small></div></div>
       <h1>Kirish</h1><p>Admin akkauntingiz bilan kiring</p>
       <label class="lb">Email</label><input class="inp" id="le" type="email" required autocomplete="username">
       <label class="lb">Parol</label><input class="inp" id="lp" type="password" required autocomplete="current-password">
@@ -429,7 +431,7 @@
     const mobNav = [["dash", "Panel", I.dash], ["orders", "Buyurtma", I.orders], ["products", "Mahsulot", I.box], ["customers", "Mijozlar", I.users], ["more", "Yana", I.more]];
     root.innerHTML = `
       <aside class="side">
-        <div class="logo"><div class="mk">🏠</div><div>${esc(SHOP)}<small>Admin panel</small></div></div>
+        <div class="logo"><img class="mk" src="assets/logo-icon.svg" alt=""><div>${esc(SHOP)}<small>Admin panel</small></div></div>
         <nav class="nav">${PAGES.map(([k, t, i]) => `<button data-page="${k}" class="${S.page === k ? "active" : ""}">${i}${t}${k === "orders" && nNew ? `<span class="cnt">${nNew}</span>` : ""}</button>`).join("")}</nav>
         <div class="side-foot">
           <div class="who">${esc(S.session.user.email)}</div>

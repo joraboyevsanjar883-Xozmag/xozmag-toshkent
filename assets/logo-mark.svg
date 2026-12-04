@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<g transform="rotate(-24 120 120)"><rect x="113" y="0" width="16" height="170" rx="8" fill="#16162a"/><path d="M92 112h58l16 74H76z" fill="#ffb020"/><rect x="96" y="104" width="50" height="16" rx="6" fill="#16162a"/></g>
+<g transform="rotate(18 290 100)"><rect x="244" y="30" width="96" height="44" rx="16" fill="#ff4f8b"/><path d="M340 52h14v44h-62v30" fill="none" stroke="#16162a" stroke-width="10" stroke-linejoin="round"/><rect x="282" y="120" width="20" height="60" rx="6" fill="#16162a"/></g>
+<rect x="178" y="64" width="50" height="124" rx="16" fill="#16162a"/><rect x="190" y="40" width="26" height="30" rx="6" fill="#16162a"/><rect x="186" y="104" width="34" height="38" rx="5" fill="#5b3cf5"/>
+<path d="M58 176h284l-30 168a18 18 0 0 1-18 15H106a18 18 0 0 1-18-15z" fill="#5b3cf5"/>
+<rect x="44" y="164" width="312" height="34" rx="17" fill="#16162a"/>
+<path d="M92 236h216M98 280h204M104 322h192" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+<path d="M150 214v126M200 214v128M250 214v126" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/></svg>

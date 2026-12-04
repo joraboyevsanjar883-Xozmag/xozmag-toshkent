@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Xozmag Toshkent</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
@@ -43,8 +45,7 @@
   .top.shadow { box-shadow: 0 1px 0 var(--line); }
   .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: -.3px; }
-  .logo .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: #fff;
-    display: grid; place-items: center; font-size: 16px; }
+  .logo .mark { width: 34px; height: 34px; border-radius: 9px; display: block; }
   .logo small { display: block; font-size: 11px; font-weight: 500; color: var(--hint); letter-spacing: 0; margin-top: 1px; }
   .lang { position: relative; }
   .lang-btn { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 10px; background: var(--bg);
@@ -582,7 +583,7 @@
     return `
       <div class="top" id="top">
         <div class="brand-row">
-          <div class="logo"><div class="mark">🏠</div><div>${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}<small>${esc(T("tagline"))}</small></div></div>
+          <div class="logo"><img class="mark" src="assets/logo-icon.svg" alt=""><div>${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}<small>${esc(T("tagline"))}</small></div></div>
           <div class="lang"><button class="lang-btn" id="langBtn">${I.globe}${S.lang.toUpperCase()}</button>
             <div class="lang-menu hidden" id="langMenu">${Object.entries(LANG_NAMES).map(([k, [f, n]]) => `<button data-lang="${k}" class="${k === S.lang ? "active" : ""}">${f} ${n}</button>`).join("")}</div></div>
         </div>
