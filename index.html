@@ -521,6 +521,8 @@
     if (!r.ok) throw new Error(data.error || "Error");
     return data;
   }
+  // Tan narxi (cost_price) mijozlarga yopiq — shuning uchun ustunlar aniq sanab o'tiladi
+  const PRODUCT_COLS = "id,category_id,name,name_ru,name_en,description,description_ru,description_en,price,old_price,unit,stock,image_url,images,is_active,created_at";
   async function loadData() {
     S.loadErr = false;
     if (DEMO) { Object.assign(S, demoData()); }
@@ -528,7 +530,7 @@
       try {
         const [cats, prods] = await Promise.all([
           api("categories?select=*&order=sort.asc,id.asc"),
-          api("products?select=*&is_active=eq.true&order=id.desc"),
+          api("products?select=" + PRODUCT_COLS + "&is_active=eq.true&order=id.desc"),
         ]);
         S.categories = cats; S.products = prods;
         S.banners = await api("banners?select=*&is_active=eq.true&order=sort.asc,id.asc").catch(() => []);
