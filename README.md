@@ -13,6 +13,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `supabase/migrations/004_settings.sql` | Do'kon sozlamalari: texnik yordam, yetkazib berish narxi, minimal buyurtma, ish vaqti, manzil |
 | `supabase/migrations/005_location.sql` | Mijoz joylashuvi (lokatsiya) buyurtmada saqlanadi — 004 dan keyin |
 | `supabase/migrations/006_finance.sql` | Moliya: tan narxi (mijozlarga yopiq), sotuvdagi tan narxi, xarajatlar — 005 dan keyin |
+| `supabase/migrations/007_variants.sql` | Mahsulot turlari (rang, hid, hajm...): har birining o'z qoldig'i, narxi, rasmi — 006 dan keyin |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
@@ -99,6 +100,7 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/func
 
 ## Kundalik ish
 - **Mahsulot qo'shish:** `admin.html` → Mahsulotlar → *+ Mahsulot qo'shish*. Rasm telefondan ham yuklanadi, avtomatik kichraytiriladi.
+- **Mahsulot turlari:** mahsulot oynasida «Tur qo'shish» — masalan Palmolive sovunining 3 xil hidi. Har bir turning o'z qoldig'i, ixtiyoriy narxi, tan narxi, rasmi va rangi bor; mijoz Mini App'da turini tanlaydi.
 - **Moliya:** sotuv, tan narxi, yalpi va sof foyda, marja, xarajatlar, mahsulot va kategoriyalar bo'yicha foyda, Excel (CSV) eksport. Mahsulotga «Tan narxi» kiritilsa foyda hisoblanadi.
 - **Sozlamalar:** texnik yordam Telegram username'i, yetkazib berish narxi (buyurtmaga avtomatik qo'shiladi), minimal buyurtma, ish vaqti, to'lov, do'kon manzili (kiritilsa «Olib ketish» ochiladi).
 - **Bosh panel:** tushum, buyurtmalar soni, o'rtacha chek, kunlik tushum grafigi, eng ko'p sotilganlar, kam qolgan mahsulotlar (7 / 30 / 90 kun).

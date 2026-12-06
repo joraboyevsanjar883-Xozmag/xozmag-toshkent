@@ -7,6 +7,7 @@ const ERR: Record<string, string> = {
   PRODUCT_NOT_FOUND: "Mahsulotlardan biri topilmadi yoki sotuvdan olingan",
   OUT_OF_STOCK: "Omborda yetarli emas",
   MIN_ORDER: "Minimal buyurtma summasi",
+  VARIANT_REQUIRED: "Mahsulot turini tanlang",
 };
 
 Deno.serve(async (req) => {
@@ -36,7 +37,11 @@ Deno.serve(async (req) => {
 
   const items = (Array.isArray(body.items) ? body.items : [])
     .slice(0, 100)
-    .map((i: any) => ({ product_id: Number(i.product_id), qty: Math.floor(Number(i.qty)) }));
+    .map((i: any) => ({
+      product_id: Number(i.product_id),
+      variant_id: i.variant_id != null && i.variant_id !== "" ? Number(i.variant_id) : null,
+      qty: Math.floor(Number(i.qty)),
+    }));
 
   const db = adminDb();
   const { data, error } = await db.rpc("place_order", {

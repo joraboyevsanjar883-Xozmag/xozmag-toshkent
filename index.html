@@ -211,6 +211,23 @@
   .seg button small { color: var(--hint); font-size: 12px; }
   .seg button.active { border-color: var(--primary); background: var(--primary-soft); }
   .seg button.active b { color: var(--primary); }
+  .vsel { margin: 2px 0 14px; }
+  .vlabel { font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
+  .vlabel b { color: var(--text); }
+  .vchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .vchip { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 6px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; font-size: 14px; font-weight: 600; text-align: left; transition: border-color .15s; }
+  .vchip:not(:has(img)):not(:has(i)) { padding-left: 12px; }
+  .vchip img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
+  .vchip i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); margin-left: 2px; }
+  .vchip small { display: block; font-size: 11.5px; color: var(--hint); font-weight: 600; }
+  .vchip.on { border-color: var(--primary); background: var(--primary-soft); }
+  .vchip.out { opacity: .5; } .vchip.out span { text-decoration: line-through; }
+  .vtag { font-size: 12.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+  .vtag i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .sw-row { display: flex; gap: 4px; margin-top: 2px; }
+  .sw-row i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .cnt-pill { background: #fff; color: var(--primary); border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 2px; }
   .loc-btn { width: 100%; height: 48px; border-radius: 12px; border: 1.5px dashed var(--primary); background: var(--primary-soft);
     color: var(--primary); font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
   .loc-btn svg { width: 20px; height: 20px; }
@@ -361,7 +378,7 @@
       reg_btn: "Botga qaytish", demo: "DEMO rejim — Supabase ulanmagan, buyurtmalar saqlanmaydi", pcs: "{n} ta",
       st_new: "Yangi", st_confirmed: "Tasdiqlandi", st_delivering: "Yo'lda", st_done: "Yetkazildi", st_cancelled: "Bekor qilindi",
       currency: "so'm", about_shop: "Do'kon haqida", contacts: "Bog'lanish", call: "Qo'ng'iroq qilish", write_tg: "Telegram'da yozish",
-      addr_t: "Manzil", open_map: "Xaritada ochish", support: "Texnik yordam", loc_btn: "Joylashuvimni yuborish", loc_busy: "Joylashuv aniqlanmoqda...", loc_ok: "Joylashuv qo'shildi",
+      addr_t: "Manzil", open_map: "Xaritada ochish", support: "Texnik yordam", choose: "Turini tanlash", from_price: "{s} dan", n_var: "{n} xil · {l}", variant: "Turi", loc_btn: "Joylashuvimni yuborish", loc_busy: "Joylashuv aniqlanmoqda...", loc_ok: "Joylashuv qo'shildi",
       loc_rm: "Joylashuvni olib tashlash", loc_hint: "Kuryer sizni oson topishi uchun. Keyin uy, kvartira va mo'ljalni yozing.",
       loc_denied: "Joylashuvga ruxsat berilmadi. Telegram sozlamalaridan ruxsat bering yoki manzilni yozing.", loc_fail: "Joylashuvni aniqlab bo'lmadi. Manzilni qo'lda yozing.",
       address_ph_loc: "Uy, kvartira, qavat, mo'ljal", err_addr_loc: "Manzilni yozing yoki joylashuvni yuboring", support_s: "Savol yoki muammo bo'lsa, bizga Telegram'da yozing — tezda javob beramiz.", min_left: "yana {s} qo'shing", hours_t: "Ish vaqti", deliv_t: "Yetkazib berish", pay_t: "To'lov", min_t: "Minimal buyurtma",
@@ -393,7 +410,7 @@
       reg_btn: "Вернуться в бот", demo: "ДЕМО режим — Supabase не подключён, заказы не сохраняются", pcs: "{n} шт.",
       st_new: "Новый", st_confirmed: "Подтверждён", st_delivering: "В пути", st_done: "Доставлен", st_cancelled: "Отменён",
       currency: "сум", about_shop: "О магазине", contacts: "Связаться", call: "Позвонить", write_tg: "Написать в Telegram",
-      addr_t: "Адрес", open_map: "Открыть на карте", support: "Поддержка", loc_btn: "Отправить мою геолокацию", loc_busy: "Определяем местоположение...", loc_ok: "Геолокация добавлена",
+      addr_t: "Адрес", open_map: "Открыть на карте", support: "Поддержка", choose: "Выбрать вариант", from_price: "от {s}", n_var: "{n} вар. · {l}", variant: "Вариант", loc_btn: "Отправить мою геолокацию", loc_busy: "Определяем местоположение...", loc_ok: "Геолокация добавлена",
       loc_rm: "Убрать геолокацию", loc_hint: "Чтобы курьер легко вас нашёл. Затем укажите дом, квартиру и ориентир.",
       loc_denied: "Нет доступа к геолокации. Разрешите в настройках Telegram или введите адрес.", loc_fail: "Не удалось определить местоположение. Введите адрес вручную.",
       address_ph_loc: "Дом, квартира, этаж, ориентир", err_addr_loc: "Введите адрес или отправьте геолокацию", support_s: "Если есть вопрос или проблема, напишите нам в Telegram — быстро ответим.", min_left: "добавьте ещё {s}", hours_t: "Время работы", deliv_t: "Доставка", pay_t: "Оплата", min_t: "Минимальный заказ",
@@ -425,7 +442,7 @@
       reg_btn: "Back to bot", demo: "DEMO mode — Supabase not connected, orders are not saved", pcs: "{n} pcs",
       st_new: "New", st_confirmed: "Confirmed", st_delivering: "On the way", st_done: "Delivered", st_cancelled: "Cancelled",
       currency: "UZS", about_shop: "About the shop", contacts: "Contact us", call: "Call", write_tg: "Message on Telegram",
-      addr_t: "Address", open_map: "Open in maps", support: "Support", loc_btn: "Share my location", loc_busy: "Detecting location...", loc_ok: "Location added",
+      addr_t: "Address", open_map: "Open in maps", support: "Support", choose: "Choose option", from_price: "from {s}", n_var: "{n} options · {l}", variant: "Option", loc_btn: "Share my location", loc_busy: "Detecting location...", loc_ok: "Location added",
       loc_rm: "Remove location", loc_hint: "So the courier can find you easily. Then add building, apartment and a landmark.",
       loc_denied: "Location access denied. Allow it in Telegram settings or type the address.", loc_fail: "Couldn't detect your location. Please type the address.",
       address_ph_loc: "Building, apartment, floor, landmark", err_addr_loc: "Enter an address or share your location", support_s: "Have a question or a problem? Message us on Telegram — we'll reply quickly.", min_left: "add {s} more", hours_t: "Opening hours", deliv_t: "Delivery", pay_t: "Payment", min_t: "Minimum order",
@@ -458,6 +475,7 @@
     cart: ls.get("xt_cart", {}), fav: ls.get("xt_fav", []),
     delivery: "delivery", sending: false, profile: null, lastOrderId: null,
     set: { min_order: CFG.MIN_ORDER || 0, delivery_fee: 0 },
+    variants: [], sel: {},
   };
 
   const T = (k, v = {}) => { let s = I18N[S.lang][k] ?? I18N.uz[k] ?? k; for (const [a, b] of Object.entries(v)) s = s.split(`{${a}}`).join(b); return s; };
@@ -477,22 +495,43 @@
   }
   const product = (id) => S.products.find((p) => p.id == id);
   const photos = (p) => [p.image_url, ...(p.images || [])].filter(Boolean);
-  const imgTag = (p) => photos(p)[0] ? `<img src="${esc(photos(p)[0])}" alt="" loading="lazy">` : I.img;
-  const maxQty = (p) => (p.stock == null ? 999 : p.stock);
-  const onSale = (p) => p.old_price && Number(p.old_price) > Number(p.price);
-  const salePct = (p) => Math.round(100 - (p.price / p.old_price) * 100);
+  // ---- Mahsulot turlari (variantlar) ----
+  const variant = (vid) => S.variants.find((v) => v.id == vid);
+  const variantsOf = (pid) => S.variants.filter((v) => v.product_id == pid);
+  const hasVar = (p) => S.variants.some((v) => v.product_id == p.id);
+  const keyOf = (p, v) => (v ? `${p.id}:${v.id}` : String(p.id));
+  const parseKey = (k) => { const [a, b] = String(k).split(":"); return { p: product(a), v: b ? variant(b) : null }; };
+  const priceOf = (p, v) => Number(v && v.price != null ? v.price : p.price);
+  const oldOf = (p, v) => (v ? Number(v.old_price) || (v.price == null ? Number(p.old_price) || 0 : 0) : Number(p.old_price) || 0);
+  const stockOf = (p, v) => {
+    if (v) return v.stock;
+    if (hasVar(p)) { const vs = variantsOf(p.id); return vs.some((x) => x.stock == null) ? null : vs.reduce((t, x) => t + x.stock, 0); }
+    return p.stock;
+  };
+  const minPrice = (p) => (hasVar(p) ? Math.min(...variantsOf(p.id).map((v) => priceOf(p, v))) : priceOf(p));
+  const pricesDiffer = (p) => hasVar(p) && new Set(variantsOf(p.id).map((v) => priceOf(p, v))).size > 1;
+  const varLabel = (p) => loc(p, "variant_label") || T("variant");
+  const selVariant = (p) => variant(S.sel[p.id]) || variantsOf(p.id).find((v) => v.stock !== 0) || variantsOf(p.id)[0];
 
-  const cartItems = () => Object.entries(S.cart).map(([id, qty]) => ({ p: product(id), qty })).filter((x) => x.p && x.qty > 0);
-  const cartCount = () => cartItems().reduce((s, x) => s + x.qty, 0);
-  const cartTotal = () => cartItems().reduce((s, x) => s + x.qty * x.p.price, 0);
-  const cartOld = () => cartItems().reduce((s, x) => s + x.qty * (onSale(x.p) ? x.p.old_price : x.p.price), 0);
+  const imgTag = (p, v) => { const u = (v && v.image_url) || photos(p)[0]; return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : I.img; };
+  const maxQty = (p, v) => { const st = v ? v.stock : p.stock; return st == null ? 999 : st; };
+  const onSale = (p, v) => oldOf(p, v) > priceOf(p, v);
+  const salePct = (p, v) => Math.round(100 - (priceOf(p, v) / oldOf(p, v)) * 100);
 
-  function setQty(id, qty, silent) {
-    const p = product(id); if (!p) return;
-    const before = S.cart[id] || 0;
-    qty = Math.max(0, Math.min(qty, maxQty(p)));
-    if (qty === 0) delete S.cart[id]; else S.cart[id] = qty;
-    if (p.stock != null && qty === p.stock && qty > before - 1 && before === qty) toast(T("only", { n: p.stock, u: unit(p.unit) }));
+  const cartItems = () => Object.entries(S.cart).map(([key, qty]) => { const { p, v } = parseKey(key); return { key, p, v, qty }; })
+    .filter((x) => x.p && x.qty > 0 && (!hasVar(x.p) || x.v));
+  const cartCount = () => cartItems().reduce((t, x) => t + x.qty, 0);
+  const cartTotal = () => cartItems().reduce((t, x) => t + x.qty * priceOf(x.p, x.v), 0);
+  const cartOld = () => cartItems().reduce((t, x) => t + x.qty * (onSale(x.p, x.v) ? oldOf(x.p, x.v) : priceOf(x.p, x.v)), 0);
+
+  function setQty(key, qty, silent) {
+    const { p, v } = parseKey(key); if (!p) return;
+    if (hasVar(p) && !v) return openProduct(p.id);   // turi bor mahsulot — avval turini tanlash kerak
+    key = keyOf(p, v);
+    const before = S.cart[key] || 0, mx = maxQty(p, v);
+    qty = Math.max(0, Math.min(qty, mx));
+    if (qty === 0) delete S.cart[key]; else S.cart[key] = qty;
+    if (mx !== 999 && qty === mx && before === qty) toast(T("only", { n: mx, u: unit(p.unit) }));
     else if (!before && qty && !silent) toast(T("added"));
     ls.set("xt_cart", S.cart); haptic(); softRender();
   }
@@ -528,11 +567,14 @@
     if (DEMO) { Object.assign(S, demoData()); }
     else {
       try {
-        const [cats, prods] = await Promise.all([
+        const [cats, prods, vars] = await Promise.all([
           api("categories?select=*&order=sort.asc,id.asc"),
-          api("products?select=" + PRODUCT_COLS + "&is_active=eq.true&order=id.desc"),
+          // variant_label ustunlari 007-SQL'dan keyin paydo bo'ladi — bo'lmasa eski so'rov ishlatiladi
+          api("products?select=" + PRODUCT_COLS + ",variant_label,variant_label_ru,variant_label_en&is_active=eq.true&order=id.desc")
+            .catch(() => api("products?select=" + PRODUCT_COLS + "&is_active=eq.true&order=id.desc")),
+          api("product_variants?select=id,product_id,name,name_ru,name_en,price,old_price,stock,image_url,color,sort&is_active=eq.true&order=sort.asc,id.asc").catch(() => []),
         ]);
-        S.categories = cats; S.products = prods;
+        S.categories = cats; S.products = prods; S.variants = vars || [];
         S.banners = await api("banners?select=*&is_active=eq.true&order=sort.asc,id.asc").catch(() => []);
         const st = await api("settings?select=*&id=eq.1").catch(() => []);
         if (st && st[0]) S.set = st[0];
@@ -540,29 +582,35 @@
       } catch (e) { console.error(e); S.loadErr = true; }
     }
     S.loaded = true;
-    for (const id of Object.keys(S.cart)) if (!product(id)) delete S.cart[id];
+    for (const k of Object.keys(S.cart)) { const { p, v } = parseKey(k); if (!p || (hasVar(p) && !v) || (!hasVar(p) && v)) delete S.cart[k]; }
     ls.set("xt_cart", S.cart);
     render();
   }
 
   // ================= KOMPONENTLAR =================
-  const stepperHtml = (p, qty) => `<div class="stepper"><button data-dec="${p.id}" aria-label="-">${I.minus}</button><span>${qty}</span><button data-inc="${p.id}" aria-label="+">${I.plus}</button></div>`;
+  const stepperHtml = (key, qty) => `<div class="stepper"><button data-dec="${key}" aria-label="-">${I.minus}</button><span>${qty}</span><button data-inc="${key}" aria-label="+">${I.plus}</button></div>`;
 
   function cardHtml(p) {
-    const qty = S.cart[p.id] || 0;
     const isFav = S.fav.includes(p.id);
-    const act = p.stock === 0 ? `<div class="btn-dis">${esc(T("out"))}</div>`
-      : qty ? stepperHtml(p, qty) : `<button class="btn-add" data-inc="${p.id}">${I.cart}${esc(T("add"))}</button>`;
+    const vs = variantsOf(p.id), multi = vs.length > 0;
+    const st = stockOf(p);
+    const inCart = multi ? cartItems().filter((x) => x.p.id === p.id).reduce((t, x) => t + x.qty, 0) : S.cart[String(p.id)] || 0;
+    const act = st === 0 ? `<div class="btn-dis">${esc(T("out"))}</div>`
+      : multi ? `<button class="btn-add" data-open="${p.id}">${esc(T("choose"))}${inCart ? ` <span class="cnt-pill">${inCart}</span>` : ""}</button>`
+      : inCart ? stepperHtml(String(p.id), inCart) : `<button class="btn-add" data-inc="${p.id}">${I.cart}${esc(T("add"))}</button>`;
+    const sale = !multi && onSale(p);
+    const swatches = multi && vs.some((v) => v.color) ? `<div class="sw-row">${vs.slice(0, 6).map((v) => v.color ? `<i style="background:${esc(v.color)}"></i>` : "").join("")}</div>` : "";
     return `<div class="card">
       <div class="img" data-open="${p.id}">${imgTag(p)}
-        ${onSale(p) ? `<span class="badge-sale">−${salePct(p)}%</span>` : ""}
-        ${p.stock === 0 ? `<div class="badge-out"><span>${esc(T("out"))}</span></div>` : ""}
+        ${sale ? `<span class="badge-sale">−${salePct(p)}%</span>` : ""}
+        ${st === 0 ? `<div class="badge-out"><span>${esc(T("out"))}</span></div>` : ""}
         <button class="fav ${isFav ? "on" : ""}" data-fav="${p.id}" aria-label="♡">${I.heart}</button>
       </div>
       <div class="body" data-open="${p.id}">
-        <div class="price-row"><span class="price ${onSale(p) ? "sale" : ""}">${fmt(p.price)}</span>${onSale(p) ? `<span class="old">${num(p.old_price)}</span>` : ""}</div>
+        <div class="price-row"><span class="price ${sale ? "sale" : ""}">${pricesDiffer(p) ? esc(T("from_price", { s: fmt(minPrice(p)) })) : fmt(minPrice(p))}</span>${sale ? `<span class="old">${num(p.old_price)}</span>` : ""}</div>
         <div class="name">${esc(loc(p, "name"))}</div>
-        ${p.stock != null && p.stock > 0 && p.stock <= 5 ? `<div class="stock-low">${esc(T("left", { n: p.stock }))}</div>` : `<div class="unit">${esc(T("per", { u: unit(p.unit) }))}</div>`}
+        ${multi ? `<div class="unit">${esc(T("n_var", { n: vs.length, l: varLabel(p).toLowerCase() }))}</div>${swatches}`
+          : st != null && st > 0 && st <= 5 ? `<div class="stock-low">${esc(T("left", { n: st }))}</div>` : `<div class="unit">${esc(T("per", { u: unit(p.unit) }))}</div>`}
       </div>
       <div class="body act" style="padding-top:0">${act}</div>
     </div>`;
@@ -574,9 +622,9 @@
 
   function sortList(list) {
     const a = [...list];
-    if (S.sort === "cheap") a.sort((x, y) => x.price - y.price);
-    else if (S.sort === "exp") a.sort((x, y) => y.price - x.price);
-    else if (S.sort === "sale") return a.filter(onSale).sort((x, y) => salePct(y) - salePct(x));
+    if (S.sort === "cheap") a.sort((x, y) => minPrice(x) - minPrice(y));
+    else if (S.sort === "exp") a.sort((x, y) => minPrice(y) - minPrice(x));
+    else if (S.sort === "sale") return a.filter((x) => onSale(x) || variantsOf(x.id).some((v) => onSale(x, v))).sort((x, y) => salePct(y) - salePct(x));
     return a;
   }
 
@@ -655,14 +703,15 @@
     return `<div class="page-head"><h1>${esc(T("cart"))} <span style="color:var(--hint);font-weight:500;font-size:15px">${esc(T("pcs", { n: cartCount() }))}</span></h1>
         <button class="link" id="clearCart">${esc(T("clear"))}</button></div>
       <div class="pad">
-        <div class="panel">${items.map(({ p, qty }) => `
+        <div class="panel">${items.map(({ key, p, v, qty }) => `
           <div class="citem">
-            <div class="thumb" data-open="${p.id}">${imgTag(p)}</div>
+            <div class="thumb" data-open="${p.id}" ${v ? `data-openvar="${v.id}"` : ""}>${imgTag(p, v)}</div>
             <div class="info">
-              <div class="price-row"><span class="price ${onSale(p) ? "sale" : ""}">${fmt(p.price * qty)}</span>${onSale(p) ? `<span class="old">${num(p.old_price * qty)}</span>` : ""}</div>
-              <div class="name" data-open="${p.id}">${esc(loc(p, "name"))}</div>
-              <div class="unit">${fmt(p.price)} / ${esc(unit(p.unit))}</div>
-              <div class="bottom">${stepperHtml(p, qty)}<button class="rm" data-rm="${p.id}" aria-label="remove">${I.trash}</button></div>
+              <div class="price-row"><span class="price ${onSale(p, v) ? "sale" : ""}">${fmt(priceOf(p, v) * qty)}</span>${onSale(p, v) ? `<span class="old">${num(oldOf(p, v) * qty)}</span>` : ""}</div>
+              <div class="name" data-open="${p.id}" ${v ? `data-openvar="${v.id}"` : ""}>${esc(loc(p, "name"))}</div>
+              ${v ? `<div class="vtag">${v.color ? `<i style="background:${esc(v.color)}"></i>` : ""}${esc(varLabel(p))}: <b>${esc(loc(v, "name"))}</b></div>` : ""}
+              <div class="unit">${fmt(priceOf(p, v))} / ${esc(unit(p.unit))}</div>
+              <div class="bottom">${stepperHtml(key, qty)}<button class="rm" data-rm="${key}" aria-label="remove">${I.trash}</button></div>
             </div>
           </div>`).join("")}</div>
         <div class="panel"><h3>${esc(T("your_order"))}</h3>
@@ -707,7 +756,9 @@
   function viewProduct() {
     const p = product(S.productId);
     if (!p) return "";
-    const ph = photos(p);
+    const vs = variantsOf(p.id), v = vs.length ? selVariant(p) : null;
+    const ph = [...new Set([v && v.image_url, ...photos(p)].filter(Boolean))];
+    const st = v ? v.stock : p.stock;
     const isFav = S.fav.includes(p.id);
     const sim = S.products.filter((x) => x.id !== p.id && x.category_id === p.category_id).slice(0, 6);
     const cat = S.categories.find((c) => c.id === p.category_id);
@@ -717,11 +768,17 @@
         ${ph.length > 1 ? `<div class="dots pp-dots" id="ppDots">${ph.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>
       <div class="pp-body">
-        <div class="pp-price"><span class="price ${onSale(p) ? "sale" : ""}">${fmt(p.price)}</span>
-          ${onSale(p) ? `<span class="old">${fmt(p.old_price)}</span><span class="badge-sale">−${salePct(p)}%</span>` : ""}</div>
+        <div class="pp-price"><span class="price ${onSale(p, v) ? "sale" : ""}">${fmt(priceOf(p, v))}</span>
+          ${onSale(p, v) ? `<span class="old">${fmt(oldOf(p, v))}</span><span class="badge-sale">−${salePct(p, v)}%</span>` : ""}</div>
         <div class="pp-name">${esc(loc(p, "name"))}</div>
+        ${vs.length ? `<div class="vsel">
+          <div class="vlabel">${esc(varLabel(p))}: <b>${esc(loc(v, "name"))}</b></div>
+          <div class="vchips">${vs.map((x) => `<button class="vchip ${x.id === v.id ? "on" : ""} ${x.stock === 0 ? "out" : ""}" data-var="${p.id}:${x.id}" aria-pressed="${x.id === v.id}">
+            ${x.image_url ? `<img src="${esc(x.image_url)}" alt="">` : x.color ? `<i style="background:${esc(x.color)}"></i>` : ""}
+            <span>${esc(loc(x, "name"))}${pricesDiffer(p) ? `<small>${fmt(priceOf(p, x))}</small>` : ""}</span></button>`).join("")}</div>
+        </div>` : ""}
         <div class="chips-info">
-          ${p.stock === 0 ? `<span class="o">${esc(T("out"))}</span>` : p.stock != null ? `<span class="${p.stock <= 5 ? "o" : "g"}">${esc(T("stock_n", { n: p.stock, u: unit(p.unit) }))}</span>` : `<span class="g">✓ ${esc(T("in_stock"))}</span>`}
+          ${st === 0 ? `<span class="o">${esc(T("out"))}</span>` : st != null ? `<span class="${st <= 5 ? "o" : "g"}">${esc(T("stock_n", { n: st, u: unit(p.unit) }))}</span>` : `<span class="g">✓ ${esc(T("in_stock"))}</span>`}
           <span>${esc(T("per", { u: unit(p.unit) }))}</span>
           ${cat ? `<span>${esc(cat.icon || "")} ${esc(loc(cat, "name"))}</span>` : ""}
         </div>
@@ -741,7 +798,7 @@
     if (!orders.length) { box.innerHTML = emptyHtml("📦", T("no_orders_t"), T("no_orders"), T("to_shop")); return; }
     box.innerHTML = orders.map((o) => {
       const its = o.order_items || [];
-      const thumbs = its.slice(0, 5).map((i) => { const p = product(i.product_id); const u = p && photos(p)[0];
+      const thumbs = its.slice(0, 5).map((i) => { const p = product(i.product_id), vv = i.variant_id && variant(i.variant_id); const u = (vv && vv.image_url) || (p && photos(p)[0]);
         return `<div>${u ? `<img src="${esc(u)}" alt="">` : "📦"}</div>`; }).join("") + (its.length > 5 ? `<div>+${its.length - 5}</div>` : "");
       return `<div class="order">
         <div class="oh"><b>#${o.id}</b><span class="st ${o.status}">${esc(T("st_" + o.status))}</span></div>
@@ -819,10 +876,11 @@
     } else if (S.view === "product") {
       const p = product(S.productId);
       if (p) {
-        const qty = S.cart[p.id] || 0;
-        html = p.stock === 0 ? `<button class="main" disabled>${esc(T("out"))}</button>`
-          : qty ? `${stepperHtml(p, qty)}<button class="main" data-go="cart">${esc(T("go_cart"))}</button>`
-          : `<div class="sum"><small>${esc(T("per", { u: unit(p.unit) }))}</small><b>${fmt(p.price)}</b></div><button class="main" data-inc="${p.id}">${esc(T("add"))}</button>`;
+        const v = hasVar(p) ? selVariant(p) : null, key = keyOf(p, v);
+        const qty = S.cart[key] || 0, st = v ? v.stock : p.stock;
+        html = st === 0 ? `<button class="main" disabled>${esc(T("out"))}</button>`
+          : qty ? `${stepperHtml(key, qty)}<button class="main" data-go="cart">${esc(T("go_cart"))}</button>`
+          : `<div class="sum"><small>${esc(T("per", { u: unit(p.unit) }))}</small><b>${fmt(priceOf(p, v))}</b></div><button class="main" data-inc="${key}">${esc(T("add"))}</button>`;
       }
     } else if (S.view === "success") {
       html = `<button class="main" data-go="home">${esc(T("continue"))}</button>`;
@@ -1006,7 +1064,7 @@
     if (minOrder() && cartTotal() < minOrder()) return showErr(T("min_order", { s: fmt(minOrder()) }));
     if (S.delivery === "pickup" && !hasPickup()) S.delivery = "delivery";
     ls.set("xt_customer", { name: c.name, phone: c.phone, address: c.address });
-    const items = cartItems().map(({ p, qty }) => ({ product_id: p.id, qty }));
+    const items = cartItems().map(({ p, v, qty }) => ({ product_id: p.id, variant_id: v ? v.id : null, qty }));
     S.sending = true; renderActionbar();
     try {
       let res;
@@ -1015,7 +1073,7 @@
         const orders = ls.get("xt_demo_orders", []);
         res = { order_id: 1000 + orders.length + 1 };
         orders.unshift({ id: res.order_id, total: cartTotal(), status: "new", created_at: new Date().toISOString(),
-          order_items: cartItems().map(({ p, qty }) => ({ product_id: p.id, name: loc(p, "name"), price: p.price, qty })) });
+          order_items: cartItems().map(({ p, v, qty }) => ({ product_id: p.id, variant_id: v ? v.id : null, name: loc(p, "name") + (v ? " — " + loc(v, "name") : ""), price: priceOf(p, v), qty })) });
         ls.set("xt_demo_orders", orders);
       } else {
         if (!inTG) throw new Error(T("open_tg"));
@@ -1041,7 +1099,8 @@
     if ((el = t.closest("[data-inc]"))) return setQty(el.dataset.inc, (S.cart[el.dataset.inc] || 0) + 1);
     if ((el = t.closest("[data-dec]"))) return setQty(el.dataset.dec, (S.cart[el.dataset.dec] || 0) - 1);
     if ((el = t.closest("[data-rm]"))) return setQty(el.dataset.rm, 0, true);
-    if ((el = t.closest("[data-open]"))) return openProduct(el.dataset.open);
+    if ((el = t.closest("[data-var]"))) { const [pid, vid] = el.dataset.var.split(":"); S.sel[pid] = Number(vid); haptic(); return render(); }
+    if ((el = t.closest("[data-open]"))) { if (el.dataset.openvar) S.sel[el.dataset.open] = Number(el.dataset.openvar); return openProduct(el.dataset.open); }
     if ((el = t.closest("[data-cat]"))) { S.cat = Number(el.dataset.cat); haptic(); return softRender(); }
     if ((el = t.closest("[data-bcat]"))) { if (el.dataset.bcat) { S.cat = Number(el.dataset.bcat); haptic(); render({ top: true }); } return; }
     if ((el = t.closest("[data-tab]"))) { haptic(); return go(el.dataset.tab); }
@@ -1108,7 +1167,18 @@
       work_hours: { uz: "Har kuni 08:00 – 22:00", ru: "Ежедневно 08:00 – 22:00", en: "Daily 8:00 AM – 10:00 PM" },
       delivery_note: { uz: "Faqat Toshkent shahri bo'ylab", ru: "Только по городу Ташкент", en: "Tashkent city only" },
       payment_info: { uz: "Istalgan usulda — operator siz bilan bog'langanda kelishiladi", ru: "Любым способом — согласуется с оператором при звонке", en: "Any method — agreed with the operator when they contact you" } };
-    return { categories, products, banners, set };
+    products[1].name = "Palmolive suyuq sovun 500 ml"; products[1].name_ru = "Жидкое мыло Palmolive 500 мл"; products[1].name_en = "Palmolive liquid soap 500 ml";
+    products[1].variant_label = "Hid"; products[1].variant_label_ru = "Аромат"; products[1].variant_label_en = "Scent";
+    products[2].variant_label = "Rang"; products[2].variant_label_ru = "Цвет"; products[2].variant_label_en = "Color";
+    const variants = [
+      { id: 1, product_id: 2, name: "Lavanda", name_ru: "Лаванда", name_en: "Lavender", price: null, stock: 5, color: "#b48ee0" },
+      { id: 2, product_id: 2, name: "Zaytun", name_ru: "Олива", name_en: "Olive", price: 13000, stock: 2, color: "#9bb24a" },
+      { id: 3, product_id: 2, name: "Asal va sut", name_ru: "Мёд и молоко", name_en: "Honey & milk", price: null, stock: 0, color: "#e8a53b" },
+      { id: 4, product_id: 3, name: "Oq", name_ru: "Белый", name_en: "White", price: null, stock: 4, color: "#ffffff" },
+      { id: 5, product_id: 3, name: "Ko'k", name_ru: "Синий", name_en: "Blue", price: 55000, stock: 6, color: "#2f6fd6" },
+      { id: 6, product_id: 3, name: "Yashil", name_ru: "Зелёный", name_en: "Green", price: 55000, stock: 3, color: "#2e9e5b" },
+    ];
+    return { categories, products, banners, set, variants };
   }
 
   // ================= START =================
