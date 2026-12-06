@@ -187,3 +187,14 @@ export const STATUS_LABEL: Record<string, string> = {
   done: T.uz.st_done,
   cancelled: T.uz.st_cancelled,
 };
+
+// Admin panel so'rovi: Supabase Auth tokeni ("x-user-token") va admins jadvalini tekshiradi
+export async function requireAdmin(req: Request): Promise<{ id: string } | null> {
+  const token = req.headers.get("x-user-token") ?? "";
+  if (!token) return null;
+  const db = adminDb();
+  const { data: u } = await db.auth.getUser(token);
+  if (!u?.user) return null;
+  const { data: a } = await db.from("admins").select("user_id").eq("user_id", u.user.id).maybeSingle();
+  return a ? { id: u.user.id } : null;
+}

@@ -289,6 +289,15 @@
     .toast { bottom: calc(80px + var(--safe-b)); }
     .bprev { width: 92px; }
   }
+  .tgprev { background: #cfe1ef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23b7cee0'/%3E%3C/svg%3E");
+    border-radius: 14px; padding: 18px 14px; min-height: 260px; display: flex; flex-direction: column; justify-content: flex-end; }
+  [data-theme="dark"] .tgprev { background-color: #0e1621; }
+  .tgbub { background: #fff; color: #000; border-radius: 14px 14px 14px 4px; max-width: 330px; overflow: hidden; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+  [data-theme="dark"] .tgbub { background: #182533; color: #fff; }
+  .tgbub img { width: 100%; display: block; max-height: 260px; object-fit: cover; }
+  .tgtxt { padding: 8px 12px 0; white-space: pre-wrap; font-size: 14.5px; line-height: 1.4; word-break: break-word; }
+  .tgtime { text-align: right; font-size: 11px; color: #8a99a8; padding: 2px 10px 6px; }
+  .tgbtn { max-width: 330px; margin-top: 4px; background: rgba(0,0,0,.18); color: #fff; text-align: center; border-radius: 10px; padding: 9px; font-weight: 600; font-size: 14px; }
   .vsec { margin-top: 16px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card-2); }
   .vhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
@@ -387,6 +396,8 @@
     tg: ic('<path d="m21 4-18 7.5 6.5 2L18 7l-6.5 7.5L17 20z"/>'),
     img: ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/>', 1.6),
     refresh: ic('<path d="M20 11A8 8 0 0 0 5.6 6.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.4L20 16M20 20v-4h-4"/>'),
+    mega: ic('<path d="M3 10v4a1 1 0 0 0 1 1h3l5 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
+    send: ic('<path d="m21 4-18 7.5 6.5 2L18 7l-6.5 7.5L17 20z"/>'),
     money: ic('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>'),
     down: ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
     gear: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -406,7 +417,8 @@
     return;
   }
   const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-  const S = { page: "dash", period: 7, cats: [], products: [], orders: [], customers: [], banners: [], has: { images: true, banners: true, settings: true, cost: true, finance: true, variants: true }, set: {}, expenses: [], variants: [],
+  const S = { page: "dash", period: 7, cats: [], products: [], orders: [], customers: [], banners: [], has: { images: true, banners: true, settings: true, cost: true, finance: true, variants: true, broadcasts: true }, set: {}, expenses: [], variants: [],
+    broadcasts: [], bc: { text_uz: "", text_ru: "", text_en: "", image_url: "", file: null, with_button: true, langs: ["uz", "ru", "en"], tab: "uz", draftId: null },
     fin: { period: "month", basis: "done", sort: "profit" },
     oFilter: "new", oQ: "", pQ: "", pCat: "", cuQ: "", session: null, loaded: false };
 
@@ -446,7 +458,7 @@
 
   // =============== DATA ===============
   async function loadAll() {
-    const [c, p, cu, b, st, ex, va] = await Promise.all([
+    const [c, p, cu, b, st, ex, va, bc] = await Promise.all([
       sb.from("categories").select("*").order("sort").order("id"),
       sb.from("products").select("*").order("id", { ascending: false }),
       sb.from("customers").select("*").order("created_at", { ascending: false }).limit(5000),
@@ -454,7 +466,9 @@
       sb.from("settings").select("*").eq("id", 1).maybeSingle(),
       sb.from("expenses").select("*").order("spent_at", { ascending: false }).limit(5000),
       sb.from("product_variants").select("*").order("sort").order("id"),
+      sb.from("broadcasts").select("*").order("id", { ascending: false }).limit(50),
     ]);
+    S.has.broadcasts = !bc.error; S.broadcasts = bc.data || [];
     S.has.variants = !va.error; S.variants = va.data || [];
     S.has.finance = !ex.error; S.expenses = ex.data || [];
     S.has.settings = !st.error; S.set = st.data || {};
@@ -478,7 +492,7 @@
   // =============== LAYOUT ===============
   const PAGES = [
     ["dash", "Bosh panel", I.dash], ["orders", "Buyurtmalar", I.orders], ["finance", "Moliya", I.money], ["products", "Mahsulotlar", I.box],
-    ["categories", "Kategoriyalar", I.cat], ["banners", "Bannerlar", I.banner], ["customers", "Mijozlar", I.users], ["settings", "Sozlamalar", I.gear],
+    ["categories", "Kategoriyalar", I.cat], ["banners", "Bannerlar", I.banner], ["customers", "Mijozlar", I.users], ["broadcast", "Xabarlar", I.mega], ["settings", "Sozlamalar", I.gear],
   ];
   const newCount = () => S.orders.filter((o) => o.status === "new").length;
 
@@ -502,7 +516,7 @@
         <div class="topbar"><h1>${page[1]}</h1>${headActions()}</div>
         <div class="content" id="content">${S.loaded ? pageHtml() : '<div class="sk" style="height:120px;margin-bottom:14px"></div><div class="sk" style="height:300px"></div>'}</div>
       </div>
-      <nav class="bnav">${mobNav.map(([k, t, i]) => `<button data-page="${k}" class="${S.page === k || (k === "more" && ["categories", "banners", "settings", "customers"].includes(S.page)) ? "active" : ""}">${i}<span>${t}</span>${k === "orders" && nNew ? `<span class="cnt">${nNew}</span>` : ""}</button>`).join("")}</nav>`;
+      <nav class="bnav">${mobNav.map(([k, t, i]) => `<button data-page="${k}" class="${S.page === k || (k === "more" && ["categories", "banners", "settings", "customers", "broadcast"].includes(S.page)) ? "active" : ""}">${i}<span>${t}</span>${k === "orders" && nNew ? `<span class="cnt">${nNew}</span>` : ""}</button>`).join("")}</nav>`;
     if (soft) window.scrollTo(0, y);
     afterRender();
   }
@@ -518,7 +532,7 @@
   }
 
   function pageHtml() {
-    return { dash: pDash, orders: pOrders, products: pProducts, categories: pCats, banners: pBanners, customers: pCustomers, settings: pSettings, finance: pFinance }[S.page]();
+    return { dash: pDash, orders: pOrders, products: pProducts, categories: pCats, banners: pBanners, customers: pCustomers, settings: pSettings, finance: pFinance, broadcast: pBroadcast }[S.page]();
   }
 
   // =============== DASHBOARD ===============
@@ -1252,6 +1266,111 @@
     toast("Excel fayl yuklab olindi");
   }
 
+  // =============== BROADCAST ===============
+  const BC_LANG = { uz: ["🇺🇿", "O'zbekcha"], ru: ["🇷🇺", "Русский"], en: ["🇬🇧", "English"] };
+  const BTN_TXT = { uz: "🛒 Do'konni ochish", ru: "🛒 Открыть магазин", en: "🛒 Open shop" };
+  const audience = (langs) => S.customers.filter((c) => c.step === "done" && !c.blocked && (!langs || langs.includes(c.lang)));
+  const bcLimit = () => (S.bc.file || S.bc.image_url ? 1024 : 4096);
+  async function callFn(name, body) {
+    const { data: s2 } = await sb.auth.getSession();
+    const r = await fetch(`${CFG.SUPABASE_URL}/functions/v1/${name}`, { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}`, "x-user-token": s2.session.access_token },
+      body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || (r.status === 404 ? "«broadcast» server funksiyasi hali yuklanmagan" : "Xatolik " + r.status));
+    return d;
+  }
+  function pBroadcast() {
+    if (!S.has.broadcasts) return `<div class="notice">Xabar tarqatish uchun Supabase SQL Editor'da <code>supabase/migrations/008_broadcasts.sql</code> faylini ishga tushiring va «broadcast» server funksiyasini yuklang.</div>`;
+    const b = S.bc, aud = audience(b.langs), tab = b.tab;
+    const cnt = (l) => audience([l]).length;
+    const img = b.file ? URL.createObjectURL(b.file) : b.image_url;
+    const prevText = (tab === "uz" ? b.text_uz : b[`text_${tab}`]) || b.text_uz;
+    const over = ["uz", "ru", "en"].some((l) => (b[`text_${l}`] || "").length > bcLimit());
+    return `<div class="dash-grid" style="align-items:start">
+      <div class="card"><h3>Yangi xabar</h3><div class="sub">Aksiya, yangi mahsulot yoki e'lon — bot orqali mijozlarga</div>
+        <div class="ltabs" style="margin-top:0">${["uz", "ru", "en"].map((l) => `<button type="button" data-bctab="${l}" class="${tab === l ? "active" : ""}">${BC_LANG[l][0]} ${l.toUpperCase()}${b[`text_${l}`] ? '<span class="dot"></span>' : ""}</button>`).join("")}</div>
+        <label class="lb">Matn (${BC_LANG[tab][1]})${tab === "uz" ? " *" : " — bo'sh qolsa o'zbekchasi yuboriladi"}</label>
+        <textarea class="inp" id="bcText" rows="7" placeholder="${tab === "uz" ? "Masalan: 🔥 Hafta oxiri aksiyasi! Barcha tozalash vositalariga −20%. Faqat shanba va yakshanba!" : esc(b.text_uz || "")}">${esc(b[`text_${tab}`] || "")}</textarea>
+        <div class="muted" style="text-align:right" id="bcCount">${(b[`text_${tab}`] || "").length} / ${bcLimit()}</div>
+        <label class="lb">Rasm (ixtiyoriy)</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          ${img ? `<img src="${esc(img)}" style="width:72px;height:72px;object-fit:cover;border-radius:10px">` : ""}
+          <label class="btn sm">${I.img}${img ? "Almashtirish" : "Rasm tanlash"}<input type="file" accept="image/*" id="bcImg" hidden></label>
+          ${img ? `<button class="btn sm danger" id="bcRmImg">Olib tashlash</button>` : ""}
+          ${img ? `<span class="muted">Rasm bilan matn 1024 belgigacha</span>` : ""}
+        </div>
+        <div class="row-sw"><div><b>«Do'konni ochish» tugmasi</b><div class="muted">Xabar ostida Mini App'ni ochadigan tugma</div></div>
+          <label class="switch"><input type="checkbox" id="bcBtn" ${b.with_button ? "checked" : ""}><span></span></label></div>
+        <label class="lb">Kimga</label>
+        <div class="chips" style="flex-wrap:wrap;overflow:visible">${["uz", "ru", "en"].map((l) => `<button type="button" class="chip ${b.langs.includes(l) ? "active" : ""}" data-bclang="${l}">${BC_LANG[l][0]} ${BC_LANG[l][1]} <span class="n">${cnt(l)}</span></button>`).join("")}</div>
+        <div class="notice" style="background:var(--info-bg);color:var(--info);margin:12px 0 0">Jami <b>${aud.length}</b> ta mijozga yuboriladi. Ko'p xabar yuborish mijozlarni bezdiradi — haftasiga 1–2 tadan oshirmang.</div>
+        ${over ? `<div class="err">Matn juda uzun: ${bcLimit()} belgidan oshmasin.</div>` : ""}
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn" id="bcTest" ${!b.text_uz.trim() || over ? "disabled" : ""}>${I.send}Sinov — guruhga</button>
+          <button class="btn pri" id="bcSend" style="flex:1" ${!b.text_uz.trim() || !aud.length || over ? "disabled" : ""}>${I.mega}Yuborish — ${aud.length} ta mijozga</button>
+        </div>
+      </div>
+      <div class="card"><h3>Ko'rinishi</h3><div class="sub">Mijoz Telegram'da shunday ko'radi (${BC_LANG[tab][1]})</div>
+        <div class="tgprev"><div class="tgbub">
+          ${img ? `<img src="${esc(img)}">` : ""}
+          <div class="tgtxt">${prevText ? esc(prevText) : `<span style="opacity:.5">Matn shu yerda ko'rinadi…</span>`}</div>
+          <div class="tgtime">${new Date().toTimeString().slice(0, 5)}</div>
+        </div>${b.with_button ? `<div class="tgbtn">${BTN_TXT[tab]}</div>` : ""}</div>
+      </div>
+      <div class="card wide"><h3>Yuborilgan xabarlar</h3><div class="sub">Oxirgi 50 ta</div>
+        ${S.broadcasts.length ? `<div class="low-list">${S.broadcasts.map((x) => `<div class="it">
+          ${x.image_url ? `<img src="${esc(x.image_url)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none">` : `<div class="pimg" style="width:44px;height:44px">${I.mega}</div>`}
+          <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${esc(x.text_uz)}</div>
+            <div class="muted">${x.created_at ? new Date(x.created_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : "hozirgina"} · ${x.sent || 0}/${x.total || 0} yetkazildi${x.blocked ? ` · ${x.blocked} bloklagan` : ""}${x.failed ? ` · ${x.failed} xato` : ""}</div></div>
+          <span class="pill ${{ done: "confirmed", sending: "delivering", cancelled: "cancelled", draft: "mute" }[x.status || "draft"]}">${{ done: "Yuborildi", sending: "Uzilgan", cancelled: "To'xtatilgan", draft: "Qoralama" }[x.status || "draft"]}</span>
+          ${x.status === "sending" ? `<button class="btn sm" data-bcresume="${x.id}">Davom ettirish</button>` : ""}
+          <button class="btn sm" data-bcreuse="${x.id}" title="Matn va rasmni qayta ishlatish">Nusxa</button>
+        </div>`).join("")}</div>` : `<div class="empty" style="padding:26px 10px"><div class="e">📣</div>Hali xabar yuborilmagan</div>`}
+      </div>
+    </div>`;
+  }
+  function bcRead() { const t = $("bcText"); if (t) S.bc[`text_${S.bc.tab}`] = t.value; const k = $("bcBtn"); if (k) S.bc.with_button = k.checked; }
+  async function bcSaveDraft() {
+    bcRead(); const b = S.bc;
+    if (b.file) { b.image_url = await uploadImage(b.file); b.file = null; }
+    const row = { text_uz: b.text_uz.trim(), text_ru: b.text_ru.trim() || null, text_en: b.text_en.trim() || null, image_url: b.image_url || null,
+      with_button: b.with_button, langs: b.langs.length === 3 ? null : b.langs, created_by: S.session.user.id };
+    const cur = b.draftId && S.broadcasts.find((x) => x.id === b.draftId && (x.status || "draft") === "draft");
+    const res = cur ? await sb.from("broadcasts").update(row).eq("id", cur.id).select().single() : await sb.from("broadcasts").insert(row).select().single();
+    if (res.error) throw res.error;
+    b.draftId = res.data.id;
+    S.broadcasts = [res.data, ...S.broadcasts.filter((x) => x.id !== res.data.id)];
+    return res.data;
+  }
+  async function bcRun(id) {
+    let stop = false;
+    const bg = document.createElement("div"); bg.className = "drawer-bg"; bg.id = "bcProg"; bg.style.alignItems = "center"; bg.style.justifyContent = "center";
+    bg.innerHTML = `<div class="card" style="width:min(420px,92vw)"><h3>Xabar yuborilmoqda…</h3><div class="sub">Sahifani yopmang. Yopilsa, keyin «Davom ettirish» mumkin.</div>
+      <div class="track" style="height:12px;border-radius:6px;background:var(--card-2);overflow:hidden"><div id="bcBar" style="height:100%;width:0;background:var(--primary);transition:width .3s"></div></div>
+      <div id="bcStat" class="muted" style="margin:10px 0 14px">Boshlanmoqda…</div>
+      <button class="btn" id="bcStop" style="width:100%">To'xtatish</button></div>`;
+    document.body.appendChild(bg);
+    bg.querySelector("#bcStop").onclick = async (e) => { stop = true; e.target.disabled = true; e.target.textContent = "To'xtatilmoqda…"; try { await callFn("broadcast", { action: "cancel", broadcast_id: id }); } catch {} };
+    let r = null;
+    try {
+      do {
+        r = await callFn("broadcast", { action: "send", broadcast_id: id });
+        const done = r.sent + r.failed + r.blocked;
+        $("bcBar").style.width = (r.total ? Math.min(100, (done / r.total) * 100) : 100) + "%";
+        $("bcStat").innerHTML = `<b>${r.sent}</b> / ${r.total} yetkazildi${r.blocked ? ` · ${r.blocked} bloklagan` : ""}${r.failed ? ` · ${r.failed} xato` : ""}`;
+      } while (!r.done && !stop);
+    } catch (err) { toast("Xato: " + err.message); }
+    bg.remove();
+    const fresh = await sb.from("broadcasts").select("*").order("id", { ascending: false }).limit(50);
+    if (!fresh.error) S.broadcasts = fresh.data;
+    const cus = await sb.from("customers").select("*").order("created_at", { ascending: false }).limit(5000);
+    if (!cus.error) S.customers = cus.data;
+    if (r && r.done && r.status === "done") { toast(`✓ ${r.sent} ta mijozga yuborildi`); S.bc = { ...S.bc, text_uz: "", text_ru: "", text_en: "", image_url: "", file: null, draftId: null }; }
+    else if (r) toast(`To'xtatildi: ${r.sent} ta yuborildi`);
+    render(true);
+  }
+
   // =============== SETTINGS ===============
   const L3 = [["uz", "🇺🇿"], ["ru", "🇷🇺"], ["en", "🇬🇧"]];
   const jv = (v, l) => (v && typeof v === "object" ? v[l] || "" : l === "uz" ? v || "" : "");
@@ -1353,7 +1472,7 @@
     const dark = document.documentElement.dataset.theme === "dark";
     const s = document.createElement("div"); s.className = "more-sheet"; s.id = "more";
     s.innerHTML = `<div class="in"><div class="grab"></div>
-      <button data-page="categories">${I.cat}Kategoriyalar</button><button data-page="customers">${I.users}Mijozlar</button><button data-page="banners">${I.banner}Bannerlar</button><button data-page="settings">${I.gear}Sozlamalar</button>
+      <button data-page="categories">${I.cat}Kategoriyalar</button><button data-page="broadcast">${I.mega}Xabar tarqatish</button><button data-page="customers">${I.users}Mijozlar</button><button data-page="banners">${I.banner}Bannerlar</button><button data-page="settings">${I.gear}Sozlamalar</button>
       <button id="themeBtn2">${dark ? I.sun : I.moon}${dark ? "Yorug' rejim" : "Qorong'i rejim"}</button>
       <button id="logoutBtn2" style="color:var(--bad)">${I.out}Chiqish <span style="margin-left:auto;color:var(--hint);font-size:12.5px;font-weight:500">${esc(S.session.user.email)}</span></button></div>`;
     s.onclick = (e) => {
@@ -1377,7 +1496,7 @@
   }
   let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (S.page === "dash") drawRevChart(); if (S.page === "finance") drawFinChart(); }, 150); });
 
-  root.addEventListener("click", (e) => {
+  root.addEventListener("click", async (e) => {
     let el;
     if ((el = e.target.closest("[data-page]"))) return go(el.dataset.page);
     if ((el = e.target.closest("[data-period]"))) { S.period = +el.dataset.period; return render(true); }
@@ -1401,11 +1520,40 @@
       if (a === "refresh") { loadOrders(true).then(() => toast("Yangilandi")); return; }
     }
     if (e.target.closest("#saveSettings")) return saveSettings();
+    if ((el = e.target.closest("[data-bctab]"))) { bcRead(); S.bc.tab = el.dataset.bctab; return render(true); }
+    if ((el = e.target.closest("[data-bclang]"))) { bcRead(); const l = el.dataset.bclang, L = S.bc.langs; S.bc.langs = L.includes(l) ? L.filter((x) => x !== l) : [...L, l]; return render(true); }
+    if (e.target.closest("#bcRmImg")) { bcRead(); S.bc.file = null; S.bc.image_url = ""; return render(true); }
+    if ((el = e.target.closest("[data-bcreuse]"))) { const x = S.broadcasts.find((y) => y.id == el.dataset.bcreuse);
+      S.bc = { ...S.bc, text_uz: x.text_uz, text_ru: x.text_ru || "", text_en: x.text_en || "", image_url: x.image_url || "", file: null, with_button: x.with_button, langs: x.langs || ["uz", "ru", "en"], tab: "uz", draftId: null };
+      window.scrollTo(0, 0); toast("Matn nusxalandi — tahrirlab yuboring"); return render(true); }
+    if ((el = e.target.closest("[data-bcresume]"))) return bcRun(+el.dataset.bcresume);
+    if ((el = e.target.closest("#bcTest"))) {
+      el.disabled = true; el.textContent = "Yuborilmoqda…";
+      try { const d = await bcSaveDraft(); await callFn("broadcast", { action: "test", broadcast_id: d.id }); toast("Sinov xabari guruhga yuborildi ✓"); }
+      catch (err) { toast("Xato: " + err.message); }
+      return render(true);
+    }
+    if ((el = e.target.closest("#bcSend"))) {
+      bcRead(); const n = audience(S.bc.langs).length;
+      if (!confirm(`Xabar ${n} ta mijozga yuboriladi. Davom etamizmi?`)) return;
+      el.disabled = true;
+      try { const d = await bcSaveDraft(); return bcRun(d.id); } catch (err) { toast("Xato: " + err.message); return render(true); }
+    }
     if (e.target.closest("#themeBtn")) return toggleTheme();
     if (e.target.closest("#logoutBtn")) return logout();
   });
+  root.addEventListener("input", (e) => {
+    if (e.target.id === "bcText") {
+      bcRead(); const c = $("bcCount"); if (c) c.textContent = `${e.target.value.length} / ${bcLimit()}`;
+      const tx = document.querySelector(".tgtxt"); if (tx) tx.textContent = e.target.value || S.bc.text_uz || "";
+      const ok = S.bc.text_uz.trim() && !["uz", "ru", "en"].some((l) => (S.bc[`text_${l}`] || "").length > bcLimit());
+      if ($("bcTest")) $("bcTest").disabled = !ok; if ($("bcSend")) $("bcSend").disabled = !ok || !audience(S.bc.langs).length;
+    }
+  });
   root.addEventListener("change", async (e) => {
     const t = e.target;
+    if (t.id === "bcImg" && t.files[0]) { bcRead(); S.bc.file = t.files[0]; S.bc.image_url = ""; return render(true); }
+    if (t.id === "bcBtn") { bcRead(); return render(true); }
     if (t.dataset.status) return setStatus(+t.dataset.status, t.value);
     if (t.dataset.active) {
       const id = +t.dataset.active, v = t.checked;

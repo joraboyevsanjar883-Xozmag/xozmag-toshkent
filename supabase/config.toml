@@ -16,3 +16,6 @@ verify_jwt = false
 
 [functions.profile]
 verify_jwt = false
+
+[functions.broadcast]
+verify_jwt = false

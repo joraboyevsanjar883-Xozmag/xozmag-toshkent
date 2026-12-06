@@ -14,6 +14,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `supabase/migrations/005_location.sql` | Mijoz joylashuvi (lokatsiya) buyurtmada saqlanadi — 004 dan keyin |
 | `supabase/migrations/006_finance.sql` | Moliya: tan narxi (mijozlarga yopiq), sotuvdagi tan narxi, xarajatlar — 005 dan keyin |
 | `supabase/migrations/007_variants.sql` | Mahsulot turlari (rang, hid, hajm...): har birining o'z qoldig'i, narxi, rasmi — 006 dan keyin |
+| `supabase/migrations/008_broadcasts.sql` | Xabar tarqatish: tarix va botni bloklagan mijozlar — 007 dan keyin |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
@@ -77,6 +78,7 @@ npx supabase functions deploy my-orders    --no-verify-jwt
 npx supabase functions deploy order-status --no-verify-jwt
 npx supabase functions deploy bot-webhook  --no-verify-jwt
 npx supabase functions deploy profile      --no-verify-jwt
+npx supabase functions deploy broadcast    --no-verify-jwt
 ```
 
 ### 6. Botni serverga ulash (webhook)
@@ -101,6 +103,7 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/func
 ## Kundalik ish
 - **Mahsulot qo'shish:** `admin.html` → Mahsulotlar → *+ Mahsulot qo'shish*. Rasm telefondan ham yuklanadi, avtomatik kichraytiriladi.
 - **Mahsulot turlari:** mahsulot oynasida «Tur qo'shish» — masalan Palmolive sovunining 3 xil hidi. Har bir turning o'z qoldig'i, ixtiyoriy narxi, tan narxi, rasmi va rangi bor; mijoz Mini App'da turini tanlaydi.
+- **Xabarlar:** barcha mijozlarga bot orqali aksiya/yangilik — 3 tilda, rasm va «Do'konni ochish» tugmasi bilan. Avval «Sinov — guruhga», keyin «Yuborish». Haftasiga 1–2 tadan oshirmang.
 - **Moliya:** sotuv, tan narxi, yalpi va sof foyda, marja, xarajatlar, mahsulot va kategoriyalar bo'yicha foyda, Excel (CSV) eksport. Mahsulotga «Tan narxi» kiritilsa foyda hisoblanadi.
 - **Sozlamalar:** texnik yordam Telegram username'i, yetkazib berish narxi (buyurtmaga avtomatik qo'shiladi), minimal buyurtma, ish vaqti, to'lov, do'kon manzili (kiritilsa «Olib ketish» ochiladi).
 - **Bosh panel:** tushum, buyurtmalar soni, o'rtacha chek, kunlik tushum grafigi, eng ko'p sotilganlar, kam qolgan mahsulotlar (7 / 30 / 90 kun).
