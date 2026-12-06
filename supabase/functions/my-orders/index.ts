@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
 
   const { data, error } = await adminDb()
     .from("orders")
-    .select("id, total, status, delivery_type, address, created_at, order_items(name, price, unit, qty)")
+    .select("*, order_items(product_id, name, price, unit, qty)")
     .eq("tg_user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(30);

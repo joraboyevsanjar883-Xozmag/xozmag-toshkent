@@ -11,6 +11,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `supabase/migrations/002_customers_i18n.sql` | Mijozlar jadvali va 3 til (schema.sql'ni oldin ishga tushirganlar uchun) |
 | `supabase/migrations/003_banners_images.sql` | Bannerlar va mahsulotga bir nechta rasm (oldin o'rnatganlar uchun) |
 | `supabase/migrations/004_settings.sql` | Do'kon sozlamalari: texnik yordam, yetkazib berish narxi, minimal buyurtma, ish vaqti, manzil |
+| `supabase/migrations/005_location.sql` | Mijoz joylashuvi (lokatsiya) buyurtmada saqlanadi — 004 dan keyin |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
