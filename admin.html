@@ -342,6 +342,19 @@
   .ftable tr:last-child td { border-bottom: 0; }
   .tscroll { overflow-x: auto; margin: 0 -4px; }
   .seg.sm button { padding: 6px 10px; font-size: 12.5px; }
+  .inv-card { margin-bottom: 22px; }
+  .inv-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .inv-tiles > div { background: var(--card-2); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .inv-tiles .hl { background: var(--primary-soft); }
+  .inv-tiles .l { font-size: 12.5px; color: var(--hint); font-weight: 600; }
+  .inv-tiles .v { font-size: 20px; font-weight: 800; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .inv-bar { display: flex; gap: 2px; height: 10px; margin-top: 14px; }
+  .inv-bar i { display: block; border-radius: 4px; }
+  .inv-det { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .inv-det summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  .sec-h { font-size: 17px; font-weight: 800; margin: 0 0 12px; }
+  @media (max-width: 640px) { .inv-tiles { grid-template-columns: 1fr; gap: 8px; } .inv-tiles > div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+    .inv-tiles .l { grid-column: 1; } .inv-tiles .v { grid-column: 2; grid-row: 1 / span 2; font-size: 17px; margin: 0; text-align: right; } .inv-tiles .muted { grid-column: 1; } }
   @media (max-width: 900px) { .fin-tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .hide-m { display: none; } }
   .save-bar { display: flex; justify-content: flex-end; margin-top: 14px; position: sticky; bottom: 16px; }
   @media (max-width: 900px) { .save-bar { bottom: calc(74px + var(--safe-b)); } .save-bar .btn { width: 100%; } }
@@ -1174,6 +1187,57 @@
     const p = Math.round(((cur - prev) / Math.abs(prev)) * 100); const good = inverse ? p < 0 : p > 0;
     return `<div class="d ${p === 0 ? "flat" : good ? "up" : "down"}">${p > 0 ? "▲" : p < 0 ? "▼" : "•"} ${Math.abs(p)}% <span class="vs" style="color:var(--hint);font-weight:500">oldingi davrga nisbatan</span></div>`;
   }
+  // ---- ombordagi tovar: sarflangan pul va kutilayotgan foyda ----
+  function invCalc() {
+    const rows = [], r = { qty: 0, cost: 0, value: 0, valueNC: 0, noCost: 0, unlim: 0, rows };
+    const add = (name, pid, stock, price, cost) => {
+      if (stock == null) { r.unlim++; return; }
+      if (!(stock > 0)) return;
+      price = Number(price) || 0;
+      const nc = cost == null; cost = nc ? 0 : Number(cost);
+      r.qty += stock; r.value += stock * price;
+      if (nc) { r.noCost++; r.valueNC += stock * price; }
+      else r.cost += stock * cost;
+      rows.push({ name, pid, stock, price, cost, nc, value: stock * price, inv: stock * cost, profit: nc ? null : stock * (price - cost) });
+    };
+    S.products.forEach((p) => {
+      const vs = S.variants.filter((v) => v.product_id === p.id);
+      if (vs.length) vs.forEach((v) => add(`${p.name} · ${v.name}`, p.id, v.stock, v.price ?? p.price, v.cost_price ?? p.cost_price));
+      else add(p.name, p.id, p.stock, p.price, p.cost_price);
+    });
+    r.profit = r.value - r.valueNC - r.cost;
+    r.margin = r.value - r.valueNC ? Math.round((r.profit / (r.value - r.valueNC)) * 100) : 0;
+    return r;
+  }
+  function invCard() {
+    const r = invCalc();
+    const sorts = { profit: (a, b) => (b.profit ?? -1e18) - (a.profit ?? -1e18), inv: (a, b) => b.inv - a.inv, stock: (a, b) => b.stock - a.stock };
+    const list = [...r.rows].sort(sorts[S.fin.invSort || "profit"]);
+    const shown = S.fin.invAll ? list : list.slice(0, 10);
+    const pc = r.cost + r.profit ? Math.round((r.cost / (r.cost + r.profit)) * 100) : 0;
+    return `<div class="card inv-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h3>📦 Ombordagi tovar — hozirgi holat</h3><div class="sub" style="margin:0">Qoldiqdagi hamma mahsulot joriy narxda sotilsa</div></div>
+        <span class="chip" style="cursor:default">${num(r.qty)} dona <span class="n">${r.rows.length} xil</span></span></div>
+      <div class="inv-tiles">
+        <div><div class="l">💵 Tovarga tikilgan pul</div><div class="v">${som(r.cost)}</div><div class="muted">tan narxida</div></div>
+        <div><div class="l">🏷 Sotuv qiymati</div><div class="v">${som(r.value)}</div><div class="muted">sotuv narxida</div></div>
+        <div class="hl"><div class="l">💰 Kutilayotgan foyda</div><div class="v pos">${som(r.profit)}</div><div class="muted">marja ${r.margin}%</div></div>
+      </div>
+      ${r.cost + r.profit > 0 ? `<div class="inv-bar" title="Sotuv qiymatining tarkibi"><i style="width:${pc}%;background:var(--chart)"></i><i style="width:${100 - pc}%;background:var(--chart2)"></i></div>
+        <div class="legend" style="margin-top:8px"><span><i style="background:var(--chart)"></i>Tikilgan pul ${pc}%</span><span><i style="background:var(--chart2)"></i>Foyda ${100 - pc}%</span></div>` : ""}
+      ${r.noCost ? `<div class="notice" style="margin:12px 0 0">⚠️ ${r.noCost} ta mahsulotda tan narxi kiritilmagan (${som(r.valueNC)} sotuv qiymati). Ular tikilgan pul va foydaga qo'shilmadi. <button class="btn sm" data-gotab="products" style="margin-left:6px">Kiritish</button></div>` : ""}
+      ${r.unlim ? `<div class="muted" style="margin-top:10px">ℹ️ ${r.unlim} ta mahsulotning qoldig'i kiritilmagan (cheksiz). Ular hisobga olinmadi.</div>` : ""}
+      ${list.length ? `<details class="inv-det" ${S.fin.invOpen ? "open" : ""}><summary>Mahsulotlar bo'yicha</summary>
+        <div class="seg sm" style="margin:10px 0">${[["profit", "Foyda"], ["inv", "Tikilgan pul"], ["stock", "Qoldiq"]].map(([k, t]) => `<button data-invsort="${k}" class="${(S.fin.invSort || "profit") === k ? "active" : ""}">${t}</button>`).join("")}</div>
+        <div class="tscroll"><table class="ftable"><thead><tr><th>Mahsulot</th><th>Qoldiq</th><th>Tikilgan pul</th><th class="hide-m">Sotuv qiymati</th><th>Foyda</th></tr></thead><tbody>
+        ${shown.map((x) => `<tr><td><span data-edit="${x.pid}" style="cursor:pointer">${esc(x.name)}</span>${x.nc ? ` <span title="Tan narxi kiritilmagan">⚠️</span>` : ""}</td><td>${num(x.stock)}</td><td>${x.nc ? "—" : num(x.inv)}</td><td class="hide-m">${num(x.value)}</td>
+          <td class="${x.profit < 0 ? "neg" : "pos"}"><b>${x.nc ? "—" : num(x.profit)}</b></td></tr>`).join("")}
+        </tbody></table></div>
+        ${list.length > 10 ? `<button class="btn sm" data-invall style="margin-top:10px">${S.fin.invAll ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${list.length})`}</button>` : ""}
+      </details>` : `<div class="empty" style="padding:24px 10px"><div class="e">📦</div>Qoldiqda mahsulot yo'q</div>`}
+    </div>`;
+  }
   function pFinance() {
     if (!S.has.finance) return `<div class="notice">Moliya bo'limi uchun Supabase SQL Editor'da <code>supabase/migrations/006_finance.sql</code> faylini ishga tushiring, so'ng sahifani yangilang.</div>`;
     const range = finRange(S.fin.period), prevR = finRange(S.fin.period, 1);
@@ -1188,6 +1252,8 @@
     const fmtD = (d) => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
     const endD = new Date(range.b - 1);
     return `
+      ${invCard()}
+      <h2 class="sec-h">Sotuvlar va foyda</h2>
       <div class="toolbar" style="justify-content:space-between">
         <div class="chips" style="margin:0">${FPER.map(([k, t]) => `<button class="chip ${S.fin.period === k ? "active" : ""}" data-fper="${k}">${t}</button>`).join("")}</div>
         <div class="seg sm" title="Qaysi buyurtmalar hisobga olinsin">
@@ -1569,12 +1635,15 @@
   }
   let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (S.page === "dash") drawRevChart(); if (S.page === "finance") drawFinChart(); }, 150); });
 
+  root.addEventListener("toggle", (e) => { if (e.target.classList && e.target.classList.contains("inv-det")) S.fin.invOpen = e.target.open; }, true);
   root.addEventListener("click", async (e) => {
     let el;
     if ((el = e.target.closest("[data-page]"))) return go(el.dataset.page);
     if ((el = e.target.closest("[data-period]"))) { S.period = +el.dataset.period; return render(true); }
     if ((el = e.target.closest("[data-fper]"))) { S.fin.period = el.dataset.fper; return render(true); }
     if ((el = e.target.closest("[data-fbasis]"))) { S.fin.basis = el.dataset.fbasis; return render(true); }
+    if ((el = e.target.closest("[data-invsort]"))) { S.fin.invSort = el.dataset.invsort; S.fin.invOpen = true; return render(true); }
+    if (e.target.closest("[data-invall]")) { S.fin.invAll = !S.fin.invAll; S.fin.invOpen = true; return render(true); }
     if ((el = e.target.closest("[data-fsort]"))) { S.fin.sort = el.dataset.fsort; return render(true); }
     if ((el = e.target.closest("[data-editexp]"))) return expenseDrawer(S.expenses.find((x) => x.id == el.dataset.editexp));
     if ((el = e.target.closest("[data-gotab]"))) { S.page = el.dataset.gotab; if (el.dataset.nocost) S.pQ = ""; return render(); }
