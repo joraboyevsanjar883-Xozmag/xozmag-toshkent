@@ -172,6 +172,8 @@
   .order .tot { display: flex; justify-content: space-between; font-weight: 800; font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
   .order .acts { display: flex; gap: 8px; margin-top: auto; }
   .order .acts .btn { flex: 1; }
+  .order .acts .icon-btn { flex: none; height: 34px; width: 34px; color: var(--hint); }
+  .order .acts .icon-btn:hover { color: var(--bad); background: var(--card-2); }
   .order select.inp { height: 34px; width: auto; flex: 1; font-size: 13px; padding: 0 8px; }
 
   /* -------- Products -------- */
@@ -649,7 +651,8 @@
     return `
       <div class="chips">${[["all", "Hammasi", S.orders.length], ...Object.keys(STATUS).map((k) => [k, STATUS[k], counts[k]])].map(([k, t, n]) =>
         `<button class="chip ${S.oFilter === k ? "active" : ""}" data-ofilter="${k}">${t} <span class="n">${n}</span></button>`).join("")}</div>
-      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="oQ" placeholder="Ism, telefon yoki #raqam" value="${esc(S.oQ)}"></div></div>
+      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="oQ" placeholder="Ism, telefon yoki #raqam" value="${esc(S.oQ)}"></div>
+        ${S.orders.length ? `<button class="btn danger" data-act="clearOrders">${I.trash}Tozalash</button>` : ""}</div>
       <div id="listArea">${ordersList()}</div>`;
   }
   function orderCard(o) {
@@ -671,6 +674,7 @@
       <div class="acts">
         ${nx ? `<button class="btn pri sm" data-setstatus="${o.id}:${nx[0]}">${nx[1]}</button>` : ""}
         <select class="inp" data-status="${o.id}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === o.status ? "selected" : ""}>${v}</option>`).join("")}</select>
+        <button class="icon-btn" data-delorder="${o.id}" title="O'chirish" aria-label="#${o.id} buyurtmani o'chirish">${I.trash}</button>
       </div></div>`;
   }
   function timeAgo(t) {
@@ -696,6 +700,75 @@
       toast(`#${id}: ${STATUS[status]} (mijozga xabar ketmadi)`);
     }
     if (status === "cancelled" || prev === "cancelled") { const { data } = await sb.from("products").select("*").order("id", { ascending: false }); if (data) S.products = data; }
+  }
+
+  // ---- buyurtmalarni o'chirish ----
+  const ACTIVE_ST = ["new", "confirmed", "delivering"];
+  async function deleteOrders(opts) {
+    const { data, error } = await sb.rpc("admin_delete_orders", opts);
+    if (error) {
+      if (/admin_delete_orders|function|schema cache/i.test(error.message)) throw new Error("Avval Supabase SQL Editor'da supabase/migrations/009_delete_orders.sql ni ishga tushiring");
+      throw new Error(error.message);
+    }
+    const [p, v] = await Promise.all([sb.from("products").select("*").order("id", { ascending: false }), sb.from("product_variants").select("*").order("sort").order("id")]);
+    if (!p.error) S.products = p.data; if (!v.error) S.variants = v.data;
+    await loadOrders(); lastNew = S.orders.filter((o) => o.status === "new").map((o) => o.id);
+    return data || 0;
+  }
+  async function deleteOne(id) {
+    const o = S.orders.find((x) => x.id === id); if (!o) return;
+    const back = ACTIVE_ST.includes(o.status) ? "\nMahsulotlar omborga qaytariladi." : o.status === "done" ? "\nYetkazilgan buyurtma — Moliya hisobidan ham o'chadi." : "";
+    if (!confirm(`#${id} buyurtma butunlay o'chirilsinmi?${back}\nQaytarib bo'lmaydi.`)) return;
+    try { await deleteOrders({ p_ids: [id] }); toast(`#${id} o'chirildi`); render(true); }
+    catch (e) { toast(e.message); }
+  }
+  function clearOrdersDrawer() {
+    const cnt = (st) => S.orders.filter((o) => !st || st.includes(o.status)).length;
+    const SCOPES = [
+      ["cancelled", "❌ Bekor qilinganlar", ["cancelled"]],
+      ["done", "📦 Yetkazilganlar", ["done"]],
+      ["closed", "Bekor + yetkazilgan", ["cancelled", "done"]],
+      ["all", "Hammasi", null],
+    ];
+    let scope = cnt(["cancelled"]) ? "cancelled" : "all";
+    const d = drawer("Buyurtmalarni tozalash", `
+      <label class="lb">Qaysilarini o'chiramiz?</label>
+      <div class="chips" style="flex-wrap:wrap;overflow:visible">${SCOPES.map(([k, t, st]) => `<button type="button" class="chip ${k === scope ? "active" : ""}" data-cscope="${k}">${t} <span class="n">${cnt(st)}</span></button>`).join("")}</div>
+      <label class="lb">Faqat shu sanagacha bo'lganlar (ixtiyoriy)</label>
+      <input class="inp" type="date" id="cBefore">
+      <div class="row-sw" id="cDoneRow"><div><b>Yetkazilganlarning mahsulotini omborga qaytarish</b><div style="color:var(--hint);font-size:12.5px;margin-top:2px">Faqat test buyurtmalar uchun yoqing. Haqiqiy sotuvlarda o'chiq tursin.</div></div>
+        <label class="switch"><input type="checkbox" id="cRestock"><span></span></label></div>
+      <div class="notice" style="margin:16px 0 0" id="cInfo"></div>
+      <div class="err hidden" id="dErr"></div>`,
+      `<button class="btn" data-close>Bekor</button><button class="btn pri" id="cGo" style="background:var(--bad);border-color:var(--bad)">O'chirish</button>`);
+    const sel = () => {
+      const st = SCOPES.find((x) => x[0] === scope)[2];
+      const b = $("cBefore").value ? new Date($("cBefore").value + "T23:59:59") : null;
+      return S.orders.filter((o) => (!st || st.includes(o.status)) && (!b || new Date(o.created_at) <= b));
+    };
+    const upd = () => {
+      const list = sel(), act = list.filter((o) => ACTIVE_ST.includes(o.status)).length, done = list.filter((o) => o.status === "done").length;
+      $("cDoneRow").style.display = done ? "" : "none";
+      $("cInfo").innerHTML = `<b>${list.length} ta</b> buyurtma butunlay o'chiriladi, qaytarib bo'lmaydi.` +
+        (act ? `<br>• ${act} ta faol buyurtma mahsuloti omborga qaytadi.` : "") +
+        (done ? `<br>• ${done} ta yetkazilgan buyurtma Moliya hisobidan ham o'chadi. Kerak bo'lsa avval Moliya → CSV yuklab oling.` : "");
+      $("cGo").disabled = !list.length;
+    };
+    d.addEventListener("click", async (ev) => {
+      let el;
+      if ((el = ev.target.closest("[data-cscope]"))) { scope = el.dataset.cscope; d.querySelectorAll("[data-cscope]").forEach((x) => x.classList.toggle("active", x === el)); upd(); }
+      else if ((el = ev.target.closest("#cGo"))) {
+        const list = sel(); if (!list.length) return;
+        if (!confirm(`${list.length} ta buyurtma o'chirilsinmi? Qaytarib bo'lmaydi.`)) return;
+        el.disabled = true; el.textContent = "O'chirilmoqda...";
+        try {
+          const n = await deleteOrders({ p_ids: list.map((o) => o.id), p_restock_done: $("cRestock").checked });
+          closeDrawer(); toast(`${n} ta buyurtma o'chirildi`); render(true);
+        } catch (e) { dErr(e.message); el.disabled = false; el.textContent = "O'chirish"; }
+      }
+    });
+    $("cBefore").addEventListener("change", upd);
+    upd();
   }
 
   // =============== PRODUCTS ===============
@@ -1506,6 +1579,7 @@
     if ((el = e.target.closest("[data-editexp]"))) return expenseDrawer(S.expenses.find((x) => x.id == el.dataset.editexp));
     if ((el = e.target.closest("[data-gotab]"))) { S.page = el.dataset.gotab; if (el.dataset.nocost) S.pQ = ""; return render(); }
     if ((el = e.target.closest("[data-ofilter]"))) { S.oFilter = el.dataset.ofilter; S.page = "orders"; return render(true); }
+    if ((el = e.target.closest("[data-delorder]"))) return deleteOne(+el.dataset.delorder);
     if ((el = e.target.closest("[data-setstatus]"))) { const [id, st] = el.dataset.setstatus.split(":"); return setStatus(+id, st); }
     if ((el = e.target.closest("[data-edit]"))) return productDrawer(S.products.find((p) => p.id == el.dataset.edit));
     if ((el = e.target.closest("[data-editcat]"))) return catDrawer(S.cats.find((c) => c.id == el.dataset.editcat));
@@ -1517,6 +1591,7 @@
       if (a === "newBanner") return bannerDrawer();
       if (a === "newExpense") return expenseDrawer();
       if (a === "csv") return exportCsv();
+      if (a === "clearOrders") return clearOrdersDrawer();
       if (a === "refresh") { loadOrders(true).then(() => toast("Yangilandi")); return; }
     }
     if (e.target.closest("#saveSettings")) return saveSettings();

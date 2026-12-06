@@ -15,6 +15,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `supabase/migrations/006_finance.sql` | Moliya: tan narxi (mijozlarga yopiq), sotuvdagi tan narxi, xarajatlar — 005 dan keyin |
 | `supabase/migrations/007_variants.sql` | Mahsulot turlari (rang, hid, hajm...): har birining o'z qoldig'i, narxi, rasmi — 006 dan keyin |
 | `supabase/migrations/008_broadcasts.sql` | Xabar tarqatish: tarix va botni bloklagan mijozlar — 007 dan keyin |
+| `supabase/migrations/009_delete_orders.sql` | Buyurtmalarni o'chirish/tozalash (admin) — faol buyurtmalar qoldig'i omborga qaytadi |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
