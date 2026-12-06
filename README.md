@@ -10,6 +10,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `supabase/schema.sql` | Baza jadvallari, xavfsizlik qoidalari, rasm saqlash joyi |
 | `supabase/migrations/002_customers_i18n.sql` | Mijozlar jadvali va 3 til (schema.sql'ni oldin ishga tushirganlar uchun) |
 | `supabase/migrations/003_banners_images.sql` | Bannerlar va mahsulotga bir nechta rasm (oldin o'rnatganlar uchun) |
+| `supabase/migrations/004_settings.sql` | Do'kon sozlamalari: texnik yordam, yetkazib berish narxi, minimal buyurtma, ish vaqti, manzil |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
@@ -96,6 +97,7 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/func
 
 ## Kundalik ish
 - **Mahsulot qo'shish:** `admin.html` → Mahsulotlar → *+ Mahsulot qo'shish*. Rasm telefondan ham yuklanadi, avtomatik kichraytiriladi.
+- **Sozlamalar:** texnik yordam Telegram username'i, yetkazib berish narxi (buyurtmaga avtomatik qo'shiladi), minimal buyurtma, ish vaqti, to'lov, do'kon manzili (kiritilsa «Olib ketish» ochiladi).
 - **Bosh panel:** tushum, buyurtmalar soni, o'rtacha chek, kunlik tushum grafigi, eng ko'p sotilganlar, kam qolgan mahsulotlar (7 / 30 / 90 kun).
 - **Tezkor tahrir:** Mahsulotlar ro'yxatida narx yoki qoldiqni bosib o'zgartiring va Enter bosing — darhol saqlanadi.
 - **Bannerlar:** Mini App tepasidagi aylanadigan reklama. Rang, rasm, 3 tildagi matn va bosilganda ochiladigan kategoriya tanlanadi.

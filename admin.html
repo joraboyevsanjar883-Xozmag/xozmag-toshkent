@@ -287,6 +287,8 @@
     .toast { bottom: calc(80px + var(--safe-b)); }
     .bprev { width: 92px; }
   }
+  .save-bar { display: flex; justify-content: flex-end; margin-top: 14px; position: sticky; bottom: 16px; }
+  @media (max-width: 900px) { .save-bar { bottom: calc(74px + var(--safe-b)); } .save-bar .btn { width: 100%; } }
   .more-sheet { position: fixed; inset: 0; z-index: 70; background: rgba(10,10,25,.45); display: flex; align-items: flex-end; animation: fade .15s; }
   .more-sheet .in { background: var(--card); width: 100%; border-radius: 20px 20px 0 0; padding: 10px 12px calc(14px + var(--safe-b)); }
   .more-sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 10px; }
@@ -340,6 +342,7 @@
     tg: ic('<path d="m21 4-18 7.5 6.5 2L18 7l-6.5 7.5L17 20z"/>'),
     img: ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/>', 1.6),
     refresh: ic('<path d="M20 11A8 8 0 0 0 5.6 6.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.4L20 16M20 20v-4h-4"/>'),
+    gear: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     up: ic('<path d="m6 15 6-6 6 6"/>', 2.4),
   };
 
@@ -355,7 +358,7 @@
     return;
   }
   const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-  const S = { page: "dash", period: 7, cats: [], products: [], orders: [], customers: [], banners: [], has: { images: true, banners: true },
+  const S = { page: "dash", period: 7, cats: [], products: [], orders: [], customers: [], banners: [], has: { images: true, banners: true, settings: true }, set: {},
     oFilter: "new", oQ: "", pQ: "", pCat: "", cuQ: "", session: null, loaded: false };
 
   // =============== AUTH ===============
@@ -394,12 +397,14 @@
 
   // =============== DATA ===============
   async function loadAll() {
-    const [c, p, cu, b] = await Promise.all([
+    const [c, p, cu, b, st] = await Promise.all([
       sb.from("categories").select("*").order("sort").order("id"),
       sb.from("products").select("*").order("id", { ascending: false }),
       sb.from("customers").select("*").order("created_at", { ascending: false }).limit(5000),
       sb.from("banners").select("*").order("sort").order("id"),
+      sb.from("settings").select("*").eq("id", 1).maybeSingle(),
     ]);
+    S.has.settings = !st.error; S.set = st.data || {};
     S.cats = c.data || []; S.products = p.data || []; S.customers = cu.data || [];
     S.has.banners = !b.error; S.banners = b.data || [];
     S.has.images = !S.products.length || "images" in S.products[0];
@@ -419,7 +424,7 @@
   // =============== LAYOUT ===============
   const PAGES = [
     ["dash", "Bosh panel", I.dash], ["orders", "Buyurtmalar", I.orders], ["products", "Mahsulotlar", I.box],
-    ["categories", "Kategoriyalar", I.cat], ["banners", "Bannerlar", I.banner], ["customers", "Mijozlar", I.users],
+    ["categories", "Kategoriyalar", I.cat], ["banners", "Bannerlar", I.banner], ["customers", "Mijozlar", I.users], ["settings", "Sozlamalar", I.gear],
   ];
   const newCount = () => S.orders.filter((o) => o.status === "new").length;
 
@@ -443,7 +448,7 @@
         <div class="topbar"><h1>${page[1]}</h1>${headActions()}</div>
         <div class="content" id="content">${S.loaded ? pageHtml() : '<div class="sk" style="height:120px;margin-bottom:14px"></div><div class="sk" style="height:300px"></div>'}</div>
       </div>
-      <nav class="bnav">${mobNav.map(([k, t, i]) => `<button data-page="${k}" class="${S.page === k || (k === "more" && ["categories", "banners"].includes(S.page)) ? "active" : ""}">${i}<span>${t}</span>${k === "orders" && nNew ? `<span class="cnt">${nNew}</span>` : ""}</button>`).join("")}</nav>`;
+      <nav class="bnav">${mobNav.map(([k, t, i]) => `<button data-page="${k}" class="${S.page === k || (k === "more" && ["categories", "banners", "settings"].includes(S.page)) ? "active" : ""}">${i}<span>${t}</span>${k === "orders" && nNew ? `<span class="cnt">${nNew}</span>` : ""}</button>`).join("")}</nav>`;
     if (soft) window.scrollTo(0, y);
     afterRender();
   }
@@ -458,7 +463,7 @@
   }
 
   function pageHtml() {
-    return { dash: pDash, orders: pOrders, products: pProducts, categories: pCats, banners: pBanners, customers: pCustomers }[S.page]();
+    return { dash: pDash, orders: pOrders, products: pProducts, categories: pCats, banners: pBanners, customers: pCustomers, settings: pSettings }[S.page]();
   }
 
   // =============== DASHBOARD ===============
@@ -586,6 +591,7 @@
         <a class="icon-btn" href="${o.tg_username ? "https://t.me/" + esc(o.tg_username) : "tg://user?id=" + o.tg_user_id}" target="_blank" title="Telegram">${I.tg}</a></div>
       <div class="addr">${o.delivery_type === "pickup" ? "🏪 O'zi olib ketadi" : "📍 " + esc(o.address)}${o.comment ? `<br>💬 ${esc(o.comment)}` : ""}</div>
       <div class="items">${(o.order_items || []).map((i) => `<div><span>${esc(i.name)} × ${i.qty}</span><span>${som(i.price * i.qty)}</span></div>`).join("")}</div>
+      ${Number(o.delivery_fee) ? `<div class="items"><div><span>🚚 Yetkazib berish</span><span>${som(o.delivery_fee)}</span></div></div>` : ""}
       <div class="tot"><span>Jami</span><span>${som(o.total)}</span></div>
       <div class="acts">
         ${nx ? `<button class="btn pri sm" data-setstatus="${o.id}:${nx[0]}">${nx[1]}</button>` : ""}
@@ -864,6 +870,59 @@
     });
   }
 
+  // =============== SETTINGS ===============
+  const L3 = [["uz", "🇺🇿"], ["ru", "🇷🇺"], ["en", "🇬🇧"]];
+  const jv = (v, l) => (v && typeof v === "object" ? v[l] || "" : l === "uz" ? v || "" : "");
+  function tri(key, label, ph, area) {
+    return `<label class="lb">${label}</label><div style="display:grid;gap:8px">${L3.map(([l, f]) => area
+      ? `<div style="display:flex;gap:8px;align-items:flex-start"><span style="padding-top:10px">${f}</span><textarea class="inp" rows="2" data-set="${key}.${l}" placeholder="${l === "uz" ? esc(ph) : ""}">${esc(jv(S.set[key], l))}</textarea></div>`
+      : `<div style="display:flex;gap:8px;align-items:center"><span>${f}</span><input class="inp" data-set="${key}.${l}" value="${esc(jv(S.set[key], l))}" placeholder="${l === "uz" ? esc(ph) : ""}"></div>`).join("")}</div>`;
+  }
+  function pSettings() {
+    if (!S.has.settings) return `<div class="notice">Sozlamalar uchun Supabase SQL Editor'da <code>supabase/migrations/004_settings.sql</code> faylini ishga tushiring, so'ng sahifani yangilang.</div>`;
+    const x = S.set;
+    return `<div class="dash-grid" style="align-items:start">
+      <div class="card"><h3>💬 Texnik yordam</h3><div class="sub">Mijozlar Mini App'dagi «Texnik yordam» tugmasini bosganda shu akkauntga yozadi</div>
+        <label class="lb">Telegram username</label><input class="inp" data-set="support_tg" value="${esc(x.support_tg || "")}" placeholder="@xozmag_support">
+        <label class="lb">Telefon (ixtiyoriy — bo'sh bo'lsa ko'rsatilmaydi)</label><input class="inp" data-set="phone" inputmode="tel" value="${esc(x.phone || "")}" placeholder="+998 90 123 45 67">
+      </div>
+      <div class="card"><h3>🚚 Yetkazib berish va buyurtma</h3><div class="sub">Yetkazib berish narxi buyurtma summasiga avtomatik qo'shiladi</div>
+        <div class="grid2">
+          <div><label class="lb">Yetkazib berish narxi, so'm</label><input class="inp" data-set="delivery_fee" inputmode="numeric" value="${num(x.delivery_fee || 0)}"></div>
+          <div><label class="lb">Minimal buyurtma, so'm</label><input class="inp" data-set="min_order" inputmode="numeric" value="${num(x.min_order || 0)}"></div>
+        </div>
+        ${tri("delivery_note", "Yetkazib berish hududi / izoh", "Faqat Toshkent shahri bo'ylab")}
+      </div>
+      <div class="card"><h3>🕗 Ish vaqti va to'lov</h3><div class="sub">Mini App'dagi «Do'kon haqida» sahifasida ko'rinadi</div>
+        ${tri("work_hours", "Ish vaqti", "Har kuni 08:00 – 22:00")}
+        ${tri("payment_info", "To'lov usuli", "Istalgan usulda — operator bilan kelishiladi", true)}
+      </div>
+      <div class="card"><h3>📍 Do'kon manzili</h3><div class="sub">Bo'sh bo'lsa ko'rsatilmaydi. Manzil kiritilsa, mijozlarga «Olib ketish» varianti ham chiqadi</div>
+        ${tri("address", "Manzil", "Toshkent, ... tumani, ... ko'chasi, mo'ljal", true)}
+        <label class="lb">Xarita havolasi (ixtiyoriy)</label><input class="inp" data-set="map_url" value="${esc(x.map_url || "")}" placeholder="https://yandex.uz/maps/...">
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn pri" id="saveSettings" style="height:46px;padding:0 28px;box-shadow:0 6px 18px rgba(91,60,245,.3)">Saqlash</button>
+    </div>`;
+  }
+  async function saveSettings() {
+    const row = { id: 1, updated_at: new Date().toISOString() };
+    document.querySelectorAll("[data-set]").forEach((el) => {
+      const [k, l] = el.dataset.set.split("."); const v = el.value.trim();
+      if (l) { row[k] = row[k] || {}; if (v) row[k][l] = v; }
+      else if (k === "delivery_fee" || k === "min_order") row[k] = Number(v.replace(/\D/g, "")) || 0;
+      else row[k] = v || null;
+    });
+    ["work_hours", "delivery_note", "payment_info", "address"].forEach((k) => { if (row[k] && !Object.keys(row[k]).length) row[k] = null; });
+    if (row.support_tg) row.support_tg = row.support_tg.replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "");
+    const btn = $("saveSettings"); btn.disabled = true; btn.textContent = "Saqlanmoqda...";
+    const { data, error } = await sb.from("settings").upsert(row).select().single();
+    btn.disabled = false; btn.textContent = "Saqlash";
+    if (error) return toast("Saqlab bo'lmadi: " + error.message);
+    S.set = data; toast("Sozlamalar saqlandi ✓"); render(true);
+  }
+
   // =============== CUSTOMERS ===============
   function custStats() {
     const stats = {};
@@ -912,7 +971,7 @@
     const dark = document.documentElement.dataset.theme === "dark";
     const s = document.createElement("div"); s.className = "more-sheet"; s.id = "more";
     s.innerHTML = `<div class="in"><div class="grab"></div>
-      <button data-page="categories">${I.cat}Kategoriyalar</button><button data-page="banners">${I.banner}Bannerlar</button>
+      <button data-page="categories">${I.cat}Kategoriyalar</button><button data-page="banners">${I.banner}Bannerlar</button><button data-page="settings">${I.gear}Sozlamalar</button>
       <button id="themeBtn2">${dark ? I.sun : I.moon}${dark ? "Yorug' rejim" : "Qorong'i rejim"}</button>
       <button id="logoutBtn2" style="color:var(--bad)">${I.out}Chiqish <span style="margin-left:auto;color:var(--hint);font-size:12.5px;font-weight:500">${esc(S.session.user.email)}</span></button></div>`;
     s.onclick = (e) => {
@@ -951,6 +1010,7 @@
       if (a === "newBanner") return bannerDrawer();
       if (a === "refresh") { loadOrders(true).then(() => toast("Yangilandi")); return; }
     }
+    if (e.target.closest("#saveSettings")) return saveSettings();
     if (e.target.closest("#themeBtn")) return toggleTheme();
     if (e.target.closest("#logoutBtn")) return logout();
   });

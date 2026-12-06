@@ -355,7 +355,7 @@
       reg_btn: "Botga qaytish", demo: "DEMO rejim — Supabase ulanmagan, buyurtmalar saqlanmaydi", pcs: "{n} ta",
       st_new: "Yangi", st_confirmed: "Tasdiqlandi", st_delivering: "Yo'lda", st_done: "Yetkazildi", st_cancelled: "Bekor qilindi",
       currency: "so'm", about_shop: "Do'kon haqida", contacts: "Bog'lanish", call: "Qo'ng'iroq qilish", write_tg: "Telegram'da yozish",
-      addr_t: "Manzil", open_map: "Xaritada ochish", hours_t: "Ish vaqti", deliv_t: "Yetkazib berish", pay_t: "To'lov", min_t: "Minimal buyurtma",
+      addr_t: "Manzil", open_map: "Xaritada ochish", support: "Texnik yordam", support_s: "Savol yoki muammo bo'lsa, bizga Telegram'da yozing — tezda javob beramiz.", min_left: "yana {s} qo'shing", hours_t: "Ish vaqti", deliv_t: "Yetkazib berish", pay_t: "To'lov", min_t: "Minimal buyurtma",
     },
     ru: {
       tagline: "Товары для дома", search: "Искать товары и категории", all: "Все", all_products: "Все товары",
@@ -384,7 +384,7 @@
       reg_btn: "Вернуться в бот", demo: "ДЕМО режим — Supabase не подключён, заказы не сохраняются", pcs: "{n} шт.",
       st_new: "Новый", st_confirmed: "Подтверждён", st_delivering: "В пути", st_done: "Доставлен", st_cancelled: "Отменён",
       currency: "сум", about_shop: "О магазине", contacts: "Связаться", call: "Позвонить", write_tg: "Написать в Telegram",
-      addr_t: "Адрес", open_map: "Открыть на карте", hours_t: "Время работы", deliv_t: "Доставка", pay_t: "Оплата", min_t: "Минимальный заказ",
+      addr_t: "Адрес", open_map: "Открыть на карте", support: "Поддержка", support_s: "Если есть вопрос или проблема, напишите нам в Telegram — быстро ответим.", min_left: "добавьте ещё {s}", hours_t: "Время работы", deliv_t: "Доставка", pay_t: "Оплата", min_t: "Минимальный заказ",
     },
     en: {
       tagline: "Household goods", search: "Search products and categories", all: "All", all_products: "All products",
@@ -413,7 +413,7 @@
       reg_btn: "Back to bot", demo: "DEMO mode — Supabase not connected, orders are not saved", pcs: "{n} pcs",
       st_new: "New", st_confirmed: "Confirmed", st_delivering: "On the way", st_done: "Delivered", st_cancelled: "Cancelled",
       currency: "UZS", about_shop: "About the shop", contacts: "Contact us", call: "Call", write_tg: "Message on Telegram",
-      addr_t: "Address", open_map: "Open in maps", hours_t: "Opening hours", deliv_t: "Delivery", pay_t: "Payment", min_t: "Minimum order",
+      addr_t: "Address", open_map: "Open in maps", support: "Support", support_s: "Have a question or a problem? Message us on Telegram — we'll reply quickly.", min_left: "add {s} more", hours_t: "Opening hours", deliv_t: "Delivery", pay_t: "Payment", min_t: "Minimum order",
     },
   };
   const UNITS = {
@@ -442,6 +442,7 @@
     cat: 0, q: "", sort: "new",
     cart: ls.get("xt_cart", {}), fav: ls.get("xt_fav", []),
     delivery: "delivery", sending: false, profile: null, lastOrderId: null,
+    set: { min_order: CFG.MIN_ORDER || 0, delivery_fee: 0 },
   };
 
   const T = (k, v = {}) => { let s = I18N[S.lang][k] ?? I18N.uz[k] ?? k; for (const [a, b] of Object.entries(v)) s = s.split(`{${a}}`).join(b); return s; };
@@ -516,6 +517,9 @@
         ]);
         S.categories = cats; S.products = prods;
         S.banners = await api("banners?select=*&is_active=eq.true&order=sort.asc,id.asc").catch(() => []);
+        const st = await api("settings?select=*&id=eq.1").catch(() => []);
+        if (st && st[0]) S.set = st[0];
+        if (!hasPickup()) S.delivery = "delivery";
       } catch (e) { console.error(e); S.loadErr = true; }
     }
     S.loaded = true;
@@ -648,7 +652,8 @@
           <div class="line"><span>${esc(T("goods", { n: cartCount() }))}</span><span>${fmt(cartOld())}</span></div>
           ${disc > 0 ? `<div class="line"><span>${esc(T("discount"))}</span><span class="disc">−${fmt(disc)}</span></div>` : ""}
           <div class="line total"><span>${esc(T("total"))}</span><span>${fmt(cartTotal())}</span></div>
-          ${CFG.MIN_ORDER && cartTotal() < CFG.MIN_ORDER ? `<div class="err">${esc(T("min_order", { s: fmt(CFG.MIN_ORDER) }))}</div>` : ""}
+          ${Number(S.set.delivery_fee) ? `<div class="note" style="margin-top:8px">🚚 ${esc(T("deliv_t"))}: ${fmt(S.set.delivery_fee)}${setL("delivery_note") ? " · " + esc(setL("delivery_note")) : ""}</div>` : ""}
+          ${minOrder() && cartTotal() < minOrder() ? `<div class="err">${esc(T("min_order", { s: fmt(minOrder()) }))} · ${esc(T("min_left", { s: fmt(minOrder() - cartTotal()) }))}</div>` : ""}
         </div>
       </div>`;
   }
@@ -658,13 +663,13 @@
     return `<div class="page-head"><button class="back" data-back>${I.back}</button><h1>${esc(T("checkout"))}</h1></div>
       <div class="pad">
         <div class="panel"><h3>${esc(T("how"))}</h3>
-          <div class="seg" id="seg">
-            <button data-v="delivery" class="${S.delivery === "delivery" ? "active" : ""}"><b>🚚 ${esc(T("delivery"))}</b><small>${esc(T("delivery_s"))}</small></button>
+          ${hasPickup() ? `<div class="seg" id="seg">
+            <button data-v="delivery" class="${S.delivery === "delivery" ? "active" : ""}"><b>🚚 ${esc(T("delivery"))}</b><small>${Number(S.set.delivery_fee) ? esc(fmt(S.set.delivery_fee)) : esc(T("delivery_s"))}</small></button>
             <button data-v="pickup" class="${S.delivery === "pickup" ? "active" : ""}"><b>🏪 ${esc(T("pickup"))}</b><small>${esc(T("pickup_s"))}</small></button>
-          </div>
+          </div>` : `<div class="note">🚚 ${esc(T("delivery"))}${Number(S.set.delivery_fee) ? " · " + esc(fmt(S.set.delivery_fee)) : ""}${setL("delivery_note") ? " · " + esc(setL("delivery_note")) : ""}</div>`}
           ${S.delivery === "delivery"
             ? `<label for="fAddr">${esc(T("address"))}</label><textarea id="fAddr" class="field" placeholder="${esc(T("address_ph"))}">${esc(f.address)}</textarea>`
-            : cfgL("PICKUP_ADDRESS") ? `<div class="note" style="margin-top:12px">📍 ${esc(T("pickup_addr", { a: cfgL("PICKUP_ADDRESS") }))}</div>` : ""}
+            : `<div class="note" style="margin-top:12px">📍 ${esc(T("pickup_addr", { a: setL("address") }))}</div>`}
         </div>
         <div class="panel"><h3>${esc(T("contact"))}</h3>
           <label for="fName">${esc(T("name"))}</label><input id="fName" class="field" autocomplete="name" value="${esc(f.name)}">
@@ -675,8 +680,9 @@
         <div class="panel"><h3>${esc(T("your_order"))}</h3>
           <div class="line"><span>${esc(T("goods", { n: cartCount() }))}</span><span>${fmt(cartOld())}</span></div>
           ${cartOld() > cartTotal() ? `<div class="line"><span>${esc(T("discount"))}</span><span class="disc">−${fmt(cartOld() - cartTotal())}</span></div>` : ""}
-          <div class="line total"><span>${esc(T("total"))}</span><span>${fmt(cartTotal())}</span></div>
-          <div class="note" style="margin-top:10px">${esc([cfgL("DELIVERY_INFO"), cfgL("PAYMENT_INFO")].filter(Boolean).join(" ") || T("pay_note"))}</div>
+          ${S.delivery === "delivery" ? `<div class="line"><span>${esc(T("deliv_t"))}</span><span>${deliveryFee() ? fmt(deliveryFee()) : "—"}</span></div>` : ""}
+          <div class="line total"><span>${esc(T("total"))}</span><span>${fmt(cartTotal() + deliveryFee())}</span></div>
+          <div class="note" style="margin-top:10px">${esc(setL("payment_info") ? T("pay_t") + ": " + setL("payment_info") : T("pay_note"))}</div>
         </div>
       </div>`;
   }
@@ -729,25 +735,31 @@
       </div>`;
     }).join("");
   }
-  // Sozlamadagi matn: oddiy satr yoki {uz, ru, en}
-  function cfgL(k) { const v = CFG[k]; if (!v) return ""; return typeof v === "string" ? v : (v[S.lang] || v.uz || ""); }
+  // Do'kon sozlamalari: bazadagi "settings" jadvalidan (admin panel → Sozlamalar)
+  function setL(k) { const v = S.set[k]; if (!v) return ""; return typeof v === "string" ? v : (v[S.lang] || v.uz || ""); }
+  const minOrder = () => Number(S.set.min_order) || 0;
+  const hasPickup = () => !!setL("address");
+  const deliveryFee = () => (S.delivery === "delivery" ? Number(S.set.delivery_fee) || 0 : 0);
+  const supportUrl = () => { const u = (S.set.support_tg || "").trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//, ""); return u ? "https://t.me/" + u : ""; };
+  const supportBtn = (style = "") => supportUrl() ? `<a class="btn-add" style="height:46px;text-decoration:none;background:var(--primary-soft);color:var(--primary);${style}" href="${esc(supportUrl())}" target="_blank" rel="noopener">${I.send}${esc(T("support"))}</a>` : "";
   function viewInfo() {
-    const tel = (CFG.SHOP_PHONE || "").replace(/[^\d+]/g, "");
-    const tgU = (CFG.SUPPORT_TG || "").replace(/^@/, "");
-    const addr = cfgL("PICKUP_ADDRESS");
-    const map = CFG.MAP_URL || (addr ? "https://yandex.uz/maps/?text=" + encodeURIComponent(addr) : "");
+    const tel = (S.set.phone || "").replace(/[^\d+]/g, "");
+    const addr = setL("address");
+    const map = S.set.map_url || (addr ? "https://yandex.uz/maps/?text=" + encodeURIComponent(addr) : "");
     const row = (ic, t, v, extra = "") => v ? `<div class="irow"><div class="iic">${ic}</div><div style="flex:1;min-width:0"><div class="it">${esc(t)}</div><div class="iv">${esc(v)}</div>${extra}</div></div>` : "";
-    const terms = row(I.clock, T("hours_t"), cfgL("WORK_HOURS")) + row(I.truck, T("deliv_t"), cfgL("DELIVERY_INFO") || T("pay_note"))
-      + row(I.card, T("pay_t"), cfgL("PAYMENT_INFO")) + (CFG.MIN_ORDER ? row(I.box, T("min_t"), fmt(CFG.MIN_ORDER)) : "");
+    const fee = Number(S.set.delivery_fee) || 0;
+    const delivTxt = [fee ? fmt(fee) : "", setL("delivery_note")].filter(Boolean).join(" · ");
+    const terms = row(I.clock, T("hours_t"), setL("work_hours")) + row(I.truck, T("deliv_t"), delivTxt)
+      + row(I.card, T("pay_t"), setL("payment_info")) + (minOrder() ? row(I.box, T("min_t"), fmt(minOrder())) : "");
     return `<div class="page-head"><button class="back" data-back>${I.back}</button><h1>${esc(T("about_shop"))}</h1></div>
       <div class="pad">
         <div class="panel" style="display:flex;align-items:center;gap:14px">
           <img src="assets/logo-icon.svg" alt="" style="width:60px;height:60px;border-radius:16px">
           <div><div style="font-size:18px;font-weight:800">${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}</div><div class="unit" style="font-size:13px">${esc(T("tagline"))}</div></div>
         </div>
-        ${tel || tgU ? `<div class="panel"><h3>${esc(T("contacts"))}</h3><div style="display:grid;gap:8px">
-          ${tel ? `<a class="btn-add" style="height:46px;text-decoration:none" href="tel:${esc(tel)}">${I.phone}${esc(T("call"))} · ${esc(CFG.SHOP_PHONE)}</a>` : ""}
-          ${tgU ? `<a class="btn-add" style="height:46px;text-decoration:none;background:var(--primary-soft);color:var(--primary)" href="https://t.me/${esc(tgU)}" target="_blank" rel="noopener">${I.send}${esc(T("write_tg"))}</a>` : ""}
+        ${tel || supportUrl() ? `<div class="panel"><h3>${esc(T("contacts"))}</h3><div style="display:grid;gap:8px">
+          ${supportUrl() ? `<div class="note" style="margin-bottom:2px">${esc(T("support_s"))}</div>${supportBtn()}` : ""}
+          ${tel ? `<a class="btn-add" style="height:46px;text-decoration:none" href="tel:${esc(tel)}">${I.phone}${esc(T("call"))} · ${esc(S.set.phone)}</a>` : ""}
         </div></div>` : ""}
         ${addr ? `<div class="panel">${row(I.pin, T("addr_t"), addr, map ? `<a href="${esc(map)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:var(--primary);font-weight:700;font-size:13.5px;text-decoration:none">${esc(T("open_map"))} →</a>` : "")}</div>` : ""}
         ${terms ? `<div class="panel">${terms}</div>` : ""}
@@ -755,12 +767,13 @@
   }
 
   function viewOrders() {
-    return `<div class="page-head"><h1>${esc(T("orders"))}</h1></div>
+    return `<div class="page-head"><h1>${esc(T("orders"))}</h1>${supportUrl() ? `<a class="link" style="color:var(--primary);text-decoration:none" href="${esc(supportUrl())}" target="_blank" rel="noopener">${esc(T("support"))}</a>` : ""}</div>
       <div class="pad" id="ordersBox">${'<div class="sk" style="height:170px;margin-bottom:10px"></div>'.repeat(2)}</div>`;
   }
 
   const viewSuccess = () => `<div class="center"><div class="big ok">✅</div><h2>${esc(T("ok_t", { id: S.lastOrderId }))}</h2><p>${esc(T("ok_s"))}</p>
-      <button class="btn-add" data-go="orders">${esc(T("orders"))}</button></div>`;
+      <button class="btn-add" data-go="orders">${esc(T("orders"))}</button>
+      ${supportBtn("max-width:320px;margin:10px auto 0")}</div>`;
   const viewRegister = () => `<div class="center"><div class="big hi">👋</div><h2>${esc(T("reg_t"))}</h2><p>${esc(T("reg_s"))}</p>
       <button class="btn-add" id="toBot">${esc(T("reg_btn"))}</button></div>`;
 
@@ -781,11 +794,11 @@
     const ab = $("actionbar");
     let html = null, above = false;
     if (S.view === "cart" && cartCount()) {
-      const blocked = CFG.MIN_ORDER && cartTotal() < CFG.MIN_ORDER;
+      const blocked = minOrder() && cartTotal() < minOrder();
       html = `<div class="sum"><small>${esc(T("total"))}</small><b>${fmt(cartTotal())}</b></div><button class="main" data-go="checkout" ${blocked ? "disabled" : ""}>${esc(T("to_checkout"))}</button>`;
       above = true;
     } else if (S.view === "checkout") {
-      html = `<div class="sum"><small>${esc(T("total"))}</small><b>${fmt(cartTotal())}</b></div><button class="main" id="submitBtn" ${S.sending ? "disabled" : ""}>${esc(S.sending ? T("sending") : T("order_btn"))}</button>`;
+      html = `<div class="sum"><small>${esc(T("total"))}</small><b>${fmt(cartTotal() + deliveryFee())}</b></div><button class="main" id="submitBtn" ${S.sending ? "disabled" : ""}>${esc(S.sending ? T("sending") : T("order_btn"))}</button>`;
     } else if (S.view === "product") {
       const p = product(S.productId);
       if (p) {
@@ -898,6 +911,8 @@
     if (c.phone.replace(/\D/g, "").length < 9) return showErr(T("err_phone"));
     if (S.delivery === "delivery" && !c.address) return showErr(T("err_addr"));
     if (!cartCount()) return showErr(T("err_empty"));
+    if (minOrder() && cartTotal() < minOrder()) return showErr(T("min_order", { s: fmt(minOrder()) }));
+    if (S.delivery === "pickup" && !hasPickup()) S.delivery = "delivery";
     ls.set("xt_customer", { name: c.name, phone: c.phone, address: c.address });
     const items = cartItems().map(({ p, qty }) => ({ product_id: p.id, qty }));
     S.sending = true; renderActionbar();
@@ -995,7 +1010,11 @@
       { id: 2, title: "Hammasi 10 000 so'm", title_ru: "Всё по 10 000 сум", title_en: "Everything 10,000 UZS", subtitle: "Kundalik kerakli mollar", subtitle_ru: "Товары на каждый день", subtitle_en: "Everyday essentials", bg_color: "#ff2d6f", category_id: 4 },
       { id: 3, title: "Chinni idishlar", title_ru: "Фарфоровая посуда", title_en: "Porcelain dishes", subtitle: "Paxtagul to'plamlari", subtitle_ru: "Наборы «Пахтагуль»", subtitle_en: "Paxtagul sets", bg_color: "#0fa37f", category_id: 3 },
     ];
-    return { categories, products, banners };
+    const set = { support_tg: "xozmag_support", delivery_fee: 40000, min_order: 50000,
+      work_hours: { uz: "Har kuni 08:00 – 22:00", ru: "Ежедневно 08:00 – 22:00", en: "Daily 8:00 AM – 10:00 PM" },
+      delivery_note: { uz: "Faqat Toshkent shahri bo'ylab", ru: "Только по городу Ташкент", en: "Tashkent city only" },
+      payment_info: { uz: "Istalgan usulda — operator siz bilan bog'langanda kelishiladi", ru: "Любым способом — согласуется с оператором при звонке", en: "Any method — agreed with the operator when they contact you" } };
+    return { categories, products, banners, set };
   }
 
   // ================= START =================
