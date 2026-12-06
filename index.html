@@ -211,6 +211,13 @@
   .seg button small { color: var(--hint); font-size: 12px; }
   .seg button.active { border-color: var(--primary); background: var(--primary-soft); }
   .seg button.active b { color: var(--primary); }
+  .irow { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .irow:first-child { padding-top: 0; } .irow:last-child { border-bottom: 0; padding-bottom: 0; }
+  .iic { width: 38px; height: 38px; border-radius: 11px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex: none; }
+  .iic svg { width: 20px; height: 20px; }
+  .it { font-size: 12.5px; color: var(--hint); font-weight: 600; }
+  .iv { font-size: 14.5px; line-height: 1.4; white-space: pre-line; }
+  a.btn-add { color: #fff; }
   .note { font-size: 12.5px; color: var(--hint); line-height: 1.45; }
   .err { color: var(--sale); font-size: 13.5px; margin-top: 10px; font-weight: 600; }
 
@@ -308,6 +315,13 @@
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     sort: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',
+    info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+    phone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+    send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 4-18 7.5 6.5 2L18 7l-6.5 7.5L17 20z"/></svg>',
+    pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    clock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    truck: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+    card: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>',
     globe: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg>',
     img: '<svg class="ph" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
   };
@@ -340,7 +354,8 @@
       reg_t: "Avval ro'yxatdan o'ting", reg_s: "Botda tilni tanlab, ismingiz va telefon raqamingizni yuboring — so'ng do'kon ochiladi.",
       reg_btn: "Botga qaytish", demo: "DEMO rejim — Supabase ulanmagan, buyurtmalar saqlanmaydi", pcs: "{n} ta",
       st_new: "Yangi", st_confirmed: "Tasdiqlandi", st_delivering: "Yo'lda", st_done: "Yetkazildi", st_cancelled: "Bekor qilindi",
-      currency: "so'm",
+      currency: "so'm", about_shop: "Do'kon haqida", contacts: "Bog'lanish", call: "Qo'ng'iroq qilish", write_tg: "Telegram'da yozish",
+      addr_t: "Manzil", open_map: "Xaritada ochish", hours_t: "Ish vaqti", deliv_t: "Yetkazib berish", pay_t: "To'lov", min_t: "Minimal buyurtma",
     },
     ru: {
       tagline: "Товары для дома", search: "Искать товары и категории", all: "Все", all_products: "Все товары",
@@ -368,7 +383,8 @@
       reg_t: "Сначала зарегистрируйтесь", reg_s: "Выберите язык в боте и отправьте имя и номер телефона — после этого магазин откроется.",
       reg_btn: "Вернуться в бот", demo: "ДЕМО режим — Supabase не подключён, заказы не сохраняются", pcs: "{n} шт.",
       st_new: "Новый", st_confirmed: "Подтверждён", st_delivering: "В пути", st_done: "Доставлен", st_cancelled: "Отменён",
-      currency: "сум",
+      currency: "сум", about_shop: "О магазине", contacts: "Связаться", call: "Позвонить", write_tg: "Написать в Telegram",
+      addr_t: "Адрес", open_map: "Открыть на карте", hours_t: "Время работы", deliv_t: "Доставка", pay_t: "Оплата", min_t: "Минимальный заказ",
     },
     en: {
       tagline: "Household goods", search: "Search products and categories", all: "All", all_products: "All products",
@@ -396,7 +412,8 @@
       reg_t: "Please register first", reg_s: "Choose a language in the bot and send your name and phone number — then the shop will open.",
       reg_btn: "Back to bot", demo: "DEMO mode — Supabase not connected, orders are not saved", pcs: "{n} pcs",
       st_new: "New", st_confirmed: "Confirmed", st_delivering: "On the way", st_done: "Delivered", st_cancelled: "Cancelled",
-      currency: "UZS",
+      currency: "UZS", about_shop: "About the shop", contacts: "Contact us", call: "Call", write_tg: "Message on Telegram",
+      addr_t: "Address", open_map: "Open in maps", hours_t: "Opening hours", deliv_t: "Delivery", pay_t: "Payment", min_t: "Minimum order",
     },
   };
   const UNITS = {
@@ -584,8 +601,9 @@
       <div class="top" id="top">
         <div class="brand-row">
           <div class="logo"><img class="mark" src="assets/logo-icon.svg" alt=""><div>${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}<small>${esc(T("tagline"))}</small></div></div>
+          <div style="display:flex;gap:6px;align-items:center"><button class="lang-btn" data-go="info" aria-label="${esc(T("about_shop"))}" style="padding:6px 8px">${I.info}</button>
           <div class="lang"><button class="lang-btn" id="langBtn">${I.globe}${S.lang.toUpperCase()}</button>
-            <div class="lang-menu hidden" id="langMenu">${Object.entries(LANG_NAMES).map(([k, [f, n]]) => `<button data-lang="${k}" class="${k === S.lang ? "active" : ""}">${f} ${n}</button>`).join("")}</div></div>
+            <div class="lang-menu hidden" id="langMenu">${Object.entries(LANG_NAMES).map(([k, [f, n]]) => `<button data-lang="${k}" class="${k === S.lang ? "active" : ""}">${f} ${n}</button>`).join("")}</div></div></div>
         </div>
         <div class="search">${I.search}<input id="q" type="search" placeholder="${esc(T("search"))}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
           <button class="x ${S.q ? "" : "hidden"}" id="qClear">${I.x}</button></div>
@@ -646,7 +664,7 @@
           </div>
           ${S.delivery === "delivery"
             ? `<label for="fAddr">${esc(T("address"))}</label><textarea id="fAddr" class="field" placeholder="${esc(T("address_ph"))}">${esc(f.address)}</textarea>`
-            : `<div class="note" style="margin-top:12px">📍 ${esc(T("pickup_addr", { a: CFG.PICKUP_ADDRESS || "" }))}</div>`}
+            : cfgL("PICKUP_ADDRESS") ? `<div class="note" style="margin-top:12px">📍 ${esc(T("pickup_addr", { a: cfgL("PICKUP_ADDRESS") }))}</div>` : ""}
         </div>
         <div class="panel"><h3>${esc(T("contact"))}</h3>
           <label for="fName">${esc(T("name"))}</label><input id="fName" class="field" autocomplete="name" value="${esc(f.name)}">
@@ -658,7 +676,7 @@
           <div class="line"><span>${esc(T("goods", { n: cartCount() }))}</span><span>${fmt(cartOld())}</span></div>
           ${cartOld() > cartTotal() ? `<div class="line"><span>${esc(T("discount"))}</span><span class="disc">−${fmt(cartOld() - cartTotal())}</span></div>` : ""}
           <div class="line total"><span>${esc(T("total"))}</span><span>${fmt(cartTotal())}</span></div>
-          <div class="note" style="margin-top:10px">${esc(T("pay_note"))}</div>
+          <div class="note" style="margin-top:10px">${esc([cfgL("DELIVERY_INFO"), cfgL("PAYMENT_INFO")].filter(Boolean).join(" ") || T("pay_note"))}</div>
         </div>
       </div>`;
   }
@@ -711,6 +729,31 @@
       </div>`;
     }).join("");
   }
+  // Sozlamadagi matn: oddiy satr yoki {uz, ru, en}
+  function cfgL(k) { const v = CFG[k]; if (!v) return ""; return typeof v === "string" ? v : (v[S.lang] || v.uz || ""); }
+  function viewInfo() {
+    const tel = (CFG.SHOP_PHONE || "").replace(/[^\d+]/g, "");
+    const tgU = (CFG.SUPPORT_TG || "").replace(/^@/, "");
+    const addr = cfgL("PICKUP_ADDRESS");
+    const map = CFG.MAP_URL || (addr ? "https://yandex.uz/maps/?text=" + encodeURIComponent(addr) : "");
+    const row = (ic, t, v, extra = "") => v ? `<div class="irow"><div class="iic">${ic}</div><div style="flex:1;min-width:0"><div class="it">${esc(t)}</div><div class="iv">${esc(v)}</div>${extra}</div></div>` : "";
+    const terms = row(I.clock, T("hours_t"), cfgL("WORK_HOURS")) + row(I.truck, T("deliv_t"), cfgL("DELIVERY_INFO") || T("pay_note"))
+      + row(I.card, T("pay_t"), cfgL("PAYMENT_INFO")) + (CFG.MIN_ORDER ? row(I.box, T("min_t"), fmt(CFG.MIN_ORDER)) : "");
+    return `<div class="page-head"><button class="back" data-back>${I.back}</button><h1>${esc(T("about_shop"))}</h1></div>
+      <div class="pad">
+        <div class="panel" style="display:flex;align-items:center;gap:14px">
+          <img src="assets/logo-icon.svg" alt="" style="width:60px;height:60px;border-radius:16px">
+          <div><div style="font-size:18px;font-weight:800">${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}</div><div class="unit" style="font-size:13px">${esc(T("tagline"))}</div></div>
+        </div>
+        ${tel || tgU ? `<div class="panel"><h3>${esc(T("contacts"))}</h3><div style="display:grid;gap:8px">
+          ${tel ? `<a class="btn-add" style="height:46px;text-decoration:none" href="tel:${esc(tel)}">${I.phone}${esc(T("call"))} · ${esc(CFG.SHOP_PHONE)}</a>` : ""}
+          ${tgU ? `<a class="btn-add" style="height:46px;text-decoration:none;background:var(--primary-soft);color:var(--primary)" href="https://t.me/${esc(tgU)}" target="_blank" rel="noopener">${I.send}${esc(T("write_tg"))}</a>` : ""}
+        </div></div>` : ""}
+        ${addr ? `<div class="panel">${row(I.pin, T("addr_t"), addr, map ? `<a href="${esc(map)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:var(--primary);font-weight:700;font-size:13.5px;text-decoration:none">${esc(T("open_map"))} →</a>` : "")}</div>` : ""}
+        ${terms ? `<div class="panel">${terms}</div>` : ""}
+      </div>`;
+  }
+
   function viewOrders() {
     return `<div class="page-head"><h1>${esc(T("orders"))}</h1></div>
       <div class="pad" id="ordersBox">${'<div class="sk" style="height:170px;margin-bottom:10px"></div>'.repeat(2)}</div>`;
@@ -769,7 +812,7 @@
     const y = window.scrollY;
 
     const html = { home: viewHome, fav: viewFav, cart: viewCart, checkout: viewCheckout, product: viewProduct,
-      orders: viewOrders, success: viewSuccess, register: viewRegister }[S.view]();
+      orders: viewOrders, success: viewSuccess, register: viewRegister, info: viewInfo }[S.view]();
     $("app").innerHTML = `<div class="${lastView === S.view ? "" : "view"}">${html}</div>`;
     renderTabbar(); renderActionbar();
     if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
