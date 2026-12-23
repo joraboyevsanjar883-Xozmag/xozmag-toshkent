@@ -370,7 +370,7 @@
       nothing_t: "Hech narsa topilmadi", nothing: "So'rovni o'zgartirib ko'ring yoki boshqa turkumni tanlang",
       load_err: "Ma'lumotlarni yuklab bo'lmadi. Internetni tekshirib, qayta oching.",
       in_stock: "Sotuvda bor", stock_n: "Omborda: {n} {u}", only: "Omborda faqat {n} {u} bor", per: "1 {u} uchun",
-      about: "Mahsulot haqida", similar: "O'xshash mahsulotlar", in_cart: "Savatda", go_cart: "Savatga o'tish",
+      code: "Kod", about: "Mahsulot haqida", similar: "O'xshash mahsulotlar", in_cart: "Savatda", go_cart: "Savatga o'tish",
       added: "Savatga qo'shildi", fav_add: "Saralanganlarga qo'shildi", fav_rm: "Saralanganlardan olib tashlandi",
       min_order: "Minimal buyurtma: {s}", err_name: "Ismingizni kiriting", err_phone: "Telefon raqamni to'liq kiriting",
       err_addr: "Yetkazib berish manzilini kiriting", err_empty: "Savat bo'sh", open_tg: "Buyurtma berish uchun ilovani Telegram bot orqali oching",
@@ -402,7 +402,7 @@
       nothing_t: "Ничего не найдено", nothing: "Измените запрос или выберите другую категорию",
       load_err: "Не удалось загрузить данные. Проверьте интернет и откройте снова.",
       in_stock: "В наличии", stock_n: "На складе: {n} {u}", only: "В наличии только {n} {u}", per: "за 1 {u}",
-      about: "О товаре", similar: "Похожие товары", in_cart: "В корзине", go_cart: "Перейти в корзину",
+      code: "Код", about: "О товаре", similar: "Похожие товары", in_cart: "В корзине", go_cart: "Перейти в корзину",
       added: "Добавлено в корзину", fav_add: "Добавлено в избранное", fav_rm: "Удалено из избранного",
       min_order: "Минимальный заказ: {s}", err_name: "Введите имя", err_phone: "Введите номер телефона полностью",
       err_addr: "Введите адрес доставки", err_empty: "Корзина пуста", open_tg: "Чтобы оформить заказ, откройте приложение через Telegram-бота",
@@ -434,7 +434,7 @@
       nothing_t: "Nothing found", nothing: "Try a different search or pick another category",
       load_err: "Couldn't load data. Check your connection and reopen.",
       in_stock: "In stock", stock_n: "In stock: {n} {u}", only: "Only {n} {u} in stock", per: "per 1 {u}",
-      about: "About the product", similar: "Similar products", in_cart: "In cart", go_cart: "Go to cart",
+      code: "Code", about: "About the product", similar: "Similar products", in_cart: "In cart", go_cart: "Go to cart",
       added: "Added to cart", fav_add: "Added to favorites", fav_rm: "Removed from favorites",
       min_order: "Minimum order: {s}", err_name: "Enter your name", err_phone: "Enter the full phone number",
       err_addr: "Enter the delivery address", err_empty: "Cart is empty", open_tg: "Open the app through the Telegram bot to place an order",
@@ -633,7 +633,7 @@
     const q = S.q.trim().toLowerCase();
     const catMatch = q ? S.categories.filter((c) => [c.name, c.name_ru, c.name_en].some((s) => s && s.toLowerCase().includes(q))).map((c) => c.id) : [];
     const match = (p) => !q || catMatch.includes(p.category_id) ||
-      [p.name, p.name_ru, p.name_en, p.description].some((s) => s && s.toLowerCase().includes(q));
+      [p.name, p.name_ru, p.name_en, p.description, "X" + String(p.id).padStart(3, "0")].some((s) => s && s.toLowerCase().includes(q));
     const list = sortList(S.products.filter((p) => (!S.cat || p.category_id == S.cat) && match(p)));
     const cat = S.categories.find((c) => c.id == S.cat);
     const showBanners = !q && !S.cat && S.banners.length;
@@ -780,6 +780,7 @@
         <div class="chips-info">
           ${st === 0 ? `<span class="o">${esc(T("out"))}</span>` : st != null ? `<span class="${st <= 5 ? "o" : "g"}">${esc(T("stock_n", { n: st, u: unit(p.unit) }))}</span>` : `<span class="g">✓ ${esc(T("in_stock"))}</span>`}
           <span>${esc(T("per", { u: unit(p.unit) }))}</span>
+          <span>${esc(T("code"))}: X${String(p.id).padStart(3, "0")}</span>
           ${cat ? `<span>${esc(cat.icon || "")} ${esc(loc(cat, "name"))}</span>` : ""}
         </div>
         ${loc(p, "description") ? `<div class="pp-desc"><h4>${esc(T("about"))}</h4><p>${esc(loc(p, "description"))}</p></div>` : ""}

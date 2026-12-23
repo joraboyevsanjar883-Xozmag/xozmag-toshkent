@@ -59,10 +59,10 @@ Deno.serve(async (req) => {
   }
 
   const orderId = data.order_id;
-  const { data: rows } = await db.from("order_items").select("name, price, unit, qty").eq("order_id", orderId);
+  const { data: rows } = await db.from("order_items").select("*").eq("order_id", orderId).order("id");
 
   const lines = (rows ?? [])
-    .map((r: any) => `• ${esc(r.name)} — ${r.qty} ${esc(r.unit ?? "")} × ${som(r.price)}`)
+    .map((r: any, i: number) => `${i + 1}) ${r.code ? `<b>${esc(r.code)}</b> ` : ""}${esc(r.name)} — ${r.qty} ${esc(r.unit ?? "")} × ${som(r.price)}`)
     .join("\n");
 
   const who = user.username ? `@${esc(user.username)}` : `<a href="tg://user?id=${user.id}">${esc(user.first_name)}</a>`;

@@ -183,6 +183,13 @@
   .prow:last-child { border-bottom: 0; }
   .prow.head { font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--hint); font-weight: 700; padding: 10px 16px; background: var(--card-2); }
   .prow.off { opacity: .5; }
+  .oitem { display: flex; gap: 10px; align-items: center; padding: 6px 0; cursor: pointer; font-size: 13px; }
+  .oitem .pimg { width: 60px; height: 60px; flex: none; }
+  .oitem .t { flex: 1; min-width: 0; color: var(--text-2); }
+  .oitem .t b { display: block; color: var(--text); }
+  .oitem .s { white-space: nowrap; font-weight: 600; }
+  .pcode { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); }
+  .bigimg { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px; background: var(--card-2); }
   .pimg { width: 56px; height: 56px; border-radius: 10px; background: var(--card-2); overflow: hidden; display: grid; place-items: center; color: var(--hint); }
   .pimg img { width: 100%; height: 100%; object-fit: cover; }
   .pname b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -656,7 +663,8 @@
   function ordersList() {
     const q = S.oQ.trim().toLowerCase().replace(/^#/, "");
     const list = S.orders.filter((o) => (S.oFilter === "all" || o.status === S.oFilter) &&
-      (!q || String(o.id) === q || (o.customer_name || "").toLowerCase().includes(q) || (o.phone || "").includes(q)));
+      (!q || String(o.id) === q || (o.customer_name || "").toLowerCase().includes(q) || (o.phone || "").includes(q) ||
+        (o.order_items || []).some((i) => itemCode(i).toLowerCase() === q || i.name.toLowerCase().includes(q))));
     return list.length ? `<div class="orders">${list.slice(0, 200).map(orderCard).join("")}</div>` : `<div class="card empty"><div class="e">🧾</div>Bu bo'limda buyurtma yo'q</div>`;
   }
   function pOrders() {
@@ -664,9 +672,38 @@
     return `
       <div class="chips">${[["all", "Hammasi", S.orders.length], ...Object.keys(STATUS).map((k) => [k, STATUS[k], counts[k]])].map(([k, t, n]) =>
         `<button class="chip ${S.oFilter === k ? "active" : ""}" data-ofilter="${k}">${t} <span class="n">${n}</span></button>`).join("")}</div>
-      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="oQ" placeholder="Ism, telefon yoki #raqam" value="${esc(S.oQ)}"></div>
+      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="oQ" placeholder="Ism, telefon, #raqam yoki tovar kodi" value="${esc(S.oQ)}"></div>
         ${S.orders.length ? `<button class="btn danger" data-act="clearOrders">${I.trash}Tozalash</button>` : ""}</div>
       <div id="listArea">${ordersList()}</div>`;
+  }
+  // Mahsulot kodi: 7 -> X007 (bazadagi fill_order_item bilan bir xil)
+  const pcode = (id) => "X" + String(id).padStart(3, "0");
+  const itemCode = (i) => i.code || (i.product_id ? pcode(i.product_id) : "");
+  function itemImg(i) {
+    const v = S.variants.find((x) => x.id === i.variant_id), p = S.products.find((x) => x.id === i.product_id);
+    return i.image_url || (v && v.image_url) || (p && p.image_url) || "";
+  }
+  // "Sovun — Limon" -> nomi va tanlangan turi alohida
+  function itemName(i) {
+    const tail = i.variant_name ? " — " + i.variant_name : "";
+    return tail && i.name.endsWith(tail) ? i.name.slice(0, -tail.length) : i.name;
+  }
+  function orderItem(o, i) {
+    const img = itemImg(i);
+    return `<div class="oitem" data-oitem="${o.id}:${i.id}"><div class="pimg">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : I.img}</div>
+      <div class="t">${itemCode(i) ? `<span class="pcode">${esc(itemCode(i))}</span>` : ""}<b>${esc(itemName(i))}</b>${i.variant_name ? `${esc(i.variant_name)} · ` : ""}${i.qty} ${esc(i.unit || "dona")}</div>
+      <span class="s">${som(i.price * i.qty)}</span></div>`;
+  }
+  function itemDrawer(orderId, itemId) {
+    const o = S.orders.find((x) => x.id === orderId), i = o && (o.order_items || []).find((x) => x.id === itemId);
+    if (!i) return;
+    const p = S.products.find((x) => x.id === i.product_id), img = itemImg(i);
+    const d = drawer(`#${o.id} buyurtma`, `${img ? `<img class="bigimg" src="${esc(img)}" alt="">` : `<div class="empty"><div class="e">📷</div>Bu mahsulotga rasm qo'yilmagan</div>`}
+      <h3 style="margin:14px 0 6px">${itemCode(i) ? `<span class="pcode">${esc(itemCode(i))}</span> ` : ""}${esc(itemName(i))}</h3>
+      ${i.variant_name ? `<div>${esc((p && p.variant_label) || "Turi")}: <b>${esc(i.variant_name)}</b></div>` : ""}
+      <div>Soni: <b>${i.qty} ${esc(i.unit || "dona")}</b></div><div>Narxi: <b>${som(i.price)}</b></div>`,
+      `<button class="btn" data-close>Yopish</button>${p ? `<button class="btn pri" id="dOpen">Mahsulotni ochish</button>` : ""}`);
+    if (p) d.querySelector("#dOpen").onclick = () => productDrawer(p);
   }
   function orderCard(o) {
     const nx = NEXT[o.status];
@@ -681,7 +718,7 @@
       <div class="addr">${o.delivery_type === "pickup" ? "🏪 O'zi olib ketadi" : "📍 " + esc(o.address)}${o.comment ? `<br>💬 ${esc(o.comment)}` : ""}
         ${o.lat != null && o.lng != null ? `<div class="maps"><a class="btn sm" href="https://yandex.uz/maps/?pt=${o.lng},${o.lat}&z=17&l=map" target="_blank" rel="noopener">${I.pin}Yandex xarita</a>
           <a class="btn sm" href="https://maps.google.com/?q=${o.lat},${o.lng}" target="_blank" rel="noopener">${I.pin}Google xarita</a></div>` : ""}</div>
-      <div class="items">${(o.order_items || []).map((i) => `<div><span>${esc(i.name)} × ${i.qty}</span><span>${som(i.price * i.qty)}</span></div>`).join("")}</div>
+      <div>${(o.order_items || []).map((i) => orderItem(o, i)).join("")}</div>
       ${Number(o.delivery_fee) ? `<div class="items"><div><span>🚚 Yetkazib berish</span><span>${som(o.delivery_fee)}</span></div></div>` : ""}
       <div class="tot"><span>Jami</span><span>${som(o.total)}</span></div>
       <div class="acts">
@@ -798,12 +835,12 @@
   }
   function productsList() {
     const q = S.pQ.trim().toLowerCase();
-    const list = S.products.filter((p) => (!S.pCat || p.category_id == S.pCat) && (!q || [p.name, p.name_ru, p.name_en].some((s) => s && s.toLowerCase().includes(q))));
+    const list = S.products.filter((p) => (!S.pCat || p.category_id == S.pCat) && (!q || [p.name, p.name_ru, p.name_en, pcode(p.id)].some((s) => s && s.toLowerCase().includes(q))));
     return `${list.length ? `<div class="plist">
         <div class="prow head"><span></span><span>Nomi</span><span>Narx, so'm</span><span>Qoldiq</span><span>Sotuvda</span><span></span></div>
         ${list.map((p) => `<div class="prow ${p.is_active ? "" : "off"}">
           <div class="pimg" data-edit="${p.id}" style="cursor:pointer">${thumb(p)}</div>
-          <div class="pname" data-edit="${p.id}" style="cursor:pointer;min-width:0"><b>${esc(p.name)}</b><small>${esc(catName(p.category_id))}${p.old_price ? ` · <s>${num(p.old_price)}</s>` : ""}${p.is_active ? "" : " · yashirin"}</small>
+          <div class="pname" data-edit="${p.id}" style="cursor:pointer;min-width:0"><b>${esc(p.name)}</b><small><span class="pcode">${pcode(p.id)}</span> ${esc(catName(p.category_id))}${p.old_price ? ` · <s>${num(p.old_price)}</s>` : ""}${p.is_active ? "" : " · yashirin"}</small>
             ${S.has.cost ? (p.cost_price != null ? `<small class="${p.price - p.cost_price < 0 ? "neg" : "pos"}">tan ${num(p.cost_price)} · foyda ${num(p.price - p.cost_price)} (${p.price ? Math.round(((p.price - p.cost_price) / p.price) * 100) : 0}%)</small>` : `<small class="warn">tan narxi kiritilmagan</small>`) : ""}</div>
           <div class="c-price"><input class="qinp" inputmode="numeric" data-q="price:${p.id}" value="${num(p.price)}" title="Narxni o'zgartirib Enter bosing"></div>
           <div class="c-stock">${varsOf(p.id).length
@@ -924,7 +961,7 @@
       });
       st.p.unit = $("fUnit").value.trim() || "dona"; st.p.category_id = $("fCat").value ? Number($("fCat").value) : null; st.p.is_active = $("fActive").checked;
     };
-    const d = drawer(p.id ? "Mahsulotni tahrirlash" : "Yangi mahsulot", body(),
+    const d = drawer(p.id ? `Mahsulotni tahrirlash <span class="pcode">${pcode(p.id)}</span>` : "Yangi mahsulot", body(),
       `${p.id ? `<button class="btn danger" id="dDel" style="flex:0 0 auto">${I.trash}</button>` : ""}<button class="btn" data-close>Bekor</button><button class="btn pri" id="dSave">Saqlash</button>`);
     const rebody = () => { d.querySelector(".db").innerHTML = body(); bindImg(); };
     const bindImg = () => {
@@ -1639,6 +1676,7 @@
   root.addEventListener("click", async (e) => {
     let el;
     if ((el = e.target.closest("[data-page]"))) return go(el.dataset.page);
+    if ((el = e.target.closest("[data-oitem]"))) return itemDrawer(...el.dataset.oitem.split(":").map(Number));
     if ((el = e.target.closest("[data-period]"))) { S.period = +el.dataset.period; return render(true); }
     if ((el = e.target.closest("[data-fper]"))) { S.fin.period = el.dataset.fper; return render(true); }
     if ((el = e.target.closest("[data-fbasis]"))) { S.fin.basis = el.dataset.fbasis; return render(true); }
