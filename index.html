@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<title>Xozmag Toshkent</title>
+<title>Xozmag Tashkent</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <style>
@@ -669,7 +669,7 @@
     return `
       <div class="top" id="top">
         <div class="brand-row">
-          <div class="logo"><img class="mark" src="assets/logo-icon.svg" alt=""><div>${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}<small>${esc(T("tagline"))}</small></div></div>
+          <div class="logo"><img class="mark" src="assets/logo-icon.svg" alt=""><div>${esc(CFG.SHOP_NAME || "Xozmag Tashkent")}<small>${esc(T("tagline"))}</small></div></div>
           <div style="display:flex;gap:6px;align-items:center"><button class="lang-btn" data-go="info" aria-label="${esc(T("about_shop"))}" style="padding:6px 8px">${I.info}</button>
           <div class="lang"><button class="lang-btn" id="langBtn">${I.globe}${S.lang.toUpperCase()}</button>
             <div class="lang-menu hidden" id="langMenu">${Object.entries(LANG_NAMES).map(([k, [f, n]]) => `<button data-lang="${k}" class="${k === S.lang ? "active" : ""}">${f} ${n}</button>`).join("")}</div></div></div>
@@ -830,7 +830,7 @@
       <div class="pad">
         <div class="panel" style="display:flex;align-items:center;gap:14px">
           <img src="assets/logo-icon.svg" alt="" style="width:60px;height:60px;border-radius:16px">
-          <div><div style="font-size:18px;font-weight:800">${esc(CFG.SHOP_NAME || "Xozmag Toshkent")}</div><div class="unit" style="font-size:13px">${esc(T("tagline"))}</div></div>
+          <div><div style="font-size:18px;font-weight:800">${esc(CFG.SHOP_NAME || "Xozmag Tashkent")}</div><div class="unit" style="font-size:13px">${esc(T("tagline"))}</div></div>
         </div>
         ${tel || supportUrl() ? `<div class="panel"><h3>${esc(T("contacts"))}</h3><div style="display:grid;gap:8px">
           ${supportUrl() ? `<div class="note" style="margin-bottom:2px">${esc(T("support_s"))}</div>${supportBtn()}` : ""}

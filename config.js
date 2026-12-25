@@ -9,7 +9,7 @@
 // Matnni 3 tilda yozish mumkin: { uz: "...", ru: "...", en: "..." }
 // =============================================================
 window.APP_CONFIG = {
-  SHOP_NAME: "Xozmag Toshkent",
+  SHOP_NAME: "Xozmag Tashkent",
   SHOP_TAGLINE: "Uy-ro'zg'or va xo'jalik mollari",
   SUPABASE_URL: "https://jygxrficycwfggjrmllf.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_Shbpz2qJxq8jkeQAL9dfIA_jeXNRuT1",

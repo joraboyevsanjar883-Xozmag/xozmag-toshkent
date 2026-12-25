@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#5b3cf5">
 <link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<title>Admin — Xozmag Toshkent</title>
+<title>Admin — Xozmag Tashkent</title>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -384,7 +384,7 @@
   const num = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const som = (n) => num(n) + " so'm";
   const compact = (n) => { n = Number(n) || 0; if (n < 0) return "−" + compact(-n); if (n >= 1e9) return (n / 1e9).toFixed(1).replace(".0", "") + " mlrd"; if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".0", "") + " mln"; if (n >= 1e3) return Math.round(n / 1e3) + " ming"; return String(Math.round(n)); };
-  const SHOP = CFG.SHOP_NAME || "Xozmag Toshkent";
+  const SHOP = CFG.SHOP_NAME || "Xozmag Tashkent";
 
   // ---------- Tema ----------
   const theme = (() => { try { return localStorage.getItem("xt_admin_theme"); } catch { return null; } })()
