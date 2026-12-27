@@ -55,7 +55,10 @@
   label.lb { display: block; font-size: 12.5px; color: var(--hint); font-weight: 600; margin: 14px 0 6px; }
   .search { position: relative; flex: 1; min-width: 180px; }
   .search svg { position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; color: var(--hint); }
-  .search .inp { padding-left: 38px; }
+  .search .inp { padding-left: 38px; padding-right: 40px; }
+  .search .q-x { position: absolute; right: 2px; top: 1px; width: 40px; height: 40px; }
+  .search .q-x svg { position: static; margin: auto; }
+  .search .inp:placeholder-shown + .q-x { display: none; }
   .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex: none; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .switch span { position: absolute; inset: 0; border-radius: 12px; background: var(--line); transition: .2s; cursor: pointer; }
@@ -410,6 +413,8 @@
   .ph-prev { left: 14px; top: calc(50% - 22px); } .ph-next { right: 14px; top: calc(50% - 22px); }
   @media (max-width: 480px) { .pc-foot { gap: 5px; } .pc-on { font-size: 0; } }
   @media (max-width: 760px) { .pv-box { width: 100vw; height: 100dvh; border-radius: 0; } }
+  /* iPhone 16px dan kichik maydonga bosilganda sahifani kattalashtirib yuboradi */
+  @media (max-width: 900px) { .inp, .inp.sm, .qinp { font-size: 16px; } }
 </style>
 </head>
 <body>
@@ -548,7 +553,11 @@
     const ids = data.filter((o) => o.status === "new").map((o) => o.id);
     if (silent && lastNew && ids.some((i) => !lastNew.includes(i))) { toast("🛒 Yangi buyurtma keldi!"); try { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play(); } catch {} }
     lastNew = ids; S.orders = data;
-    if (silent) render(true);
+    if (!silent) return;
+    // Yozib turgan paytda sahifa qayta chizilsa klaviatura yopilib qoladi
+    const a = document.activeElement;
+    if (a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") { if (a.id === "oQ") $("listArea").innerHTML = ordersList(); return; }
+    render(true);
   }
 
   // =============== LAYOUT ===============
@@ -699,12 +708,87 @@
   const UZM = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
   function niceStep(x) { if (x <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(x))); const f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
 
+  // =============== QIDIRUV ===============
+  // Hamma yozuvni bitta sodda ko'rinishga keltiradi: Bübchen = bubchen = бубхен, shampun = шампунь, sho'rva = shorva
+  const CYR = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
+    х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o", қ: "q", ғ: "g", ҳ: "h", ç: "ch", ş: "sh", ı: "i" };
+  const foldWord = (w) => /^(.)\1+$/.test(w) ? w : w.replace(/sch|sh/g, "s").replace(/ch/g, "4").replace(/zh/g, "j").replace(/kh/g, "h").replace(/ph/g, "f").replace(/ts/g, "s").replace(/c(?=[eiy])/g, "s").replace(/[cq]/g, "k")
+    .replace(/4/g, "c").replace(/w/g, "v").replace(/^ye/, "e").replace(/y([uao])/g, "$1").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
+  // Har bir so'z uchun mumkin bo'lgan ko'rinishlar: "x" ham "h" (xona), ham "ks" (Rexona) bo'lib o'qiladi
+  const foldForms = (w) => /^\d+$/.test(w) ? [w] : [...new Set(w.includes("x") ? [foldWord(w.replace(/x/g, "h")), foldWord(w.replace(/x/g, "ks"))] : [foldWord(w)])];
+  const toWords = (t) => String(t || "").normalize("NFC").toLowerCase().replace(/(^|[^а-яёўқғҳ])ё/g, "$1yo").replace(/[а-яёўқғҳçşı]/g, (c) => CYR[c] ?? c)
+    .normalize("NFD").replace(/[\u0300-\u036f'’‘`´ʻʼ]/g, "").replace(/(\d)(?=[a-z])|([a-z])(?=\d)/g, "$& ").split(/[^a-z0-9]+/).filter(Boolean);
+  // Brendlarning eshitilganidek yozilishi
+  const ALIAS = {}; Object.entries({ dove: "dav dov дав", gillette: "jillet jilet jilett жиллет", colgate: "kolgeyt kolgeit колгейт", head: "hed xed хед хэд", shoulders: "sholders shoulder шолдерс шоулдерс",
+    spice: "spays spais спайс", garnier: "garnye гарнье", axe: "aks eks акс экс", schauma: "shauma шаума", syoss: "sayoss saos сайосс сьесс", nivea: "niveya нивея", old: "олд", pantene: "pantin пантин",
+    camay: "kamey камей", clear: "klir клир клиар", gliss: "glis глисс", fructis: "fruktis фруктис", bubchen: "бюбхен бюбчен bubxen" })
+    .forEach(([to, from]) => toWords(from).forEach((w) => foldForms(w).forEach((k) => { ALIAS[k] = foldForms(to); })));
+  const wordCache = new Map();
+  function docWords(t) {
+    if (!t) return [];
+    let w = wordCache.get(t);
+    if (!w) { if (wordCache.size > 20000) wordCache.clear(); w = [...new Set(toWords(t).flatMap(foldForms))]; wordCache.set(t, w); }
+    return w;
+  }
+  // a so'zi b so'ziga (yoki b ning boshlanishiga) nechta harf farqi bilan mos keladi
+  function typoDist(a, b, max) {
+    let p2, p = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const c = [i];
+      for (let j = 1; j <= b.length; j++) {
+        c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+      }
+      if (Math.min(...c) > max) return max + 1;
+      p2 = p; p = c;
+    }
+    return Math.min(...p);
+  }
+  const isNum = (w) => /^\d+$/.test(w);
+  const queryTokens = (q) => toWords(q).map((w) => {
+    const f = foldForms(w), all = [...f, ...f.flatMap((x) => ALIAS[x] || [])];
+    if (/lar(i|ni|ga)?$/.test(w) && w.length > 6) all.push(...foldForms(w.replace(/lar(i|ni|ga)?$/, "")));
+    return [...new Set(all)];
+  });
+  const exactScore = (forms, words) => { let s = 0;
+    for (const f of forms) for (const w of words) {
+      const v = w === f ? 4 : isNum(f) ? (f.length > 1 && isNum(w) && w.startsWith(f) ? 2 : 0) : w.startsWith(f) ? 3 : f.length > 2 && w.includes(f) ? 1 : 0;
+      if (v > s) s = v;
+    }
+    return s; };
+  const typoScore = (forms, words) => { let d = 9;
+    for (const f of forms) { if (isNum(f) || f.length < 4) continue; const max = f.length >= 7 ? 2 : 1;
+      for (const w of words) if (!isNum(w) && w.length >= 3) { const x = typoDist(f, w, max); if (x <= max && x < d) d = x; } }
+    return d; };
+  // main(x) - asosiy matn, extra(x) - qo'shimcha matn (kategoriya). Avval aniq mos kelganlar, topilmasa harf xatosi bilan.
+  // Natija: [[x, ball], ...] ro'yxatning asl tartibida
+  function searchIn(list, q, main, extra = () => "") {
+    const toks = queryTokens(q); if (!toks.length) return [];
+    const hits = [];
+    for (const x of list) {
+      const w = docWords(main(x)), e = docWords(extra(x)); let sum = 0;
+      if (toks.every((t) => { const s = exactScore(t, w) || (exactScore(t, e) >= 3 ? 0.5 : 0); sum += s; return s; })) hits.push([x, sum]);
+    }
+    if (hits.length) return hits;
+    let best = 99; const near = [];
+    for (const x of list) {
+      const w = docWords(main(x)); let sum = 0;
+      if (toks.every((t) => { if (exactScore(t, w)) return true; const d = typoScore(t, w); sum += d; return d < 9; })) { near.push([x, -sum]); best = Math.min(best, sum); }
+    }
+    return near.filter(([, s]) => -s === best);
+  }
+  // Telefon: probel, + va qavslarsiz solishtiriladi
+  const phoneHit = (phone, q) => { const d = q.replace(/\D/g, ""); return d.length > 2 && /^[\d\s()+-]+$/.test(q) && String(phone || "").replace(/\D/g, "").includes(d); };
+
   // =============== ORDERS ===============
   function ordersList() {
-    const q = S.oQ.trim().toLowerCase().replace(/^#/, "");
-    const list = S.orders.filter((o) => (S.oFilter === "all" || o.status === S.oFilter) &&
-      (!q || String(o.id) === q || (o.customer_name || "").toLowerCase().includes(q) || (o.phone || "").includes(q) ||
-        (o.order_items || []).some((i) => itemCode(i).toLowerCase() === q || i.name.toLowerCase().includes(q))));
+    const q = S.oQ.trim().replace(/^#/, ""), inTab = S.orders.filter((o) => S.oFilter === "all" || o.status === S.oFilter);
+    let list = inTab;
+    if (q) {
+      const code = codeOf(q);
+      list = inTab.filter((o) => String(o.id) === q || phoneHit(o.phone, q) || (code && (o.order_items || []).some((i) => itemCode(i) === code)));
+      if (!list.length && !/^[\d\s()+-]+$/.test(q)) list = searchIn(inTab, q, (o) => [o.customer_name, ...(o.order_items || []).map((i) => i.name)].join(" ")).map((h) => h[0]);
+    }
     return list.length ? `<div class="orders">${list.slice(0, 200).map(orderCard).join("")}</div>` : `<div class="card empty"><div class="e">🧾</div>Bu bo'limda buyurtma yo'q</div>`;
   }
   function pOrders() {
@@ -712,12 +796,14 @@
     return `
       <div class="chips">${[["all", "Hammasi", S.orders.length], ...Object.keys(STATUS).map((k) => [k, STATUS[k], counts[k]])].map(([k, t, n]) =>
         `<button class="chip ${S.oFilter === k ? "active" : ""}" data-ofilter="${k}">${t} <span class="n">${n}</span></button>`).join("")}</div>
-      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="oQ" placeholder="Ism, telefon, #raqam yoki tovar kodi" value="${esc(S.oQ)}"></div>
+      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="oQ" placeholder="Ism, telefon, #raqam yoki tovar kodi" value="${esc(S.oQ)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="q-x" data-qclear="oQ" title="Tozalash">${I.x}</button></div>
         ${S.orders.length ? `<button class="btn danger" data-act="clearOrders">${I.trash}Tozalash</button>` : ""}</div>
       <div id="listArea">${ordersList()}</div>`;
   }
   // Mahsulot kodi: 7 -> X007 (bazadagi fill_order_item bilan bir xil)
   const pcode = (id) => "X" + String(id).padStart(3, "0");
+  // "x41", "X041", "х041" (kirill) -> "X041"
+  const codeOf = (q) => { const m = /^[xх]\s*0*(\d+)$/i.exec(q.trim()); return m ? pcode(m[1]) : ""; };
   const itemCode = (i) => i.code || (i.product_id ? pcode(i.product_id) : "");
   function itemImg(i) {
     const v = S.variants.find((x) => x.id === i.variant_id), p = S.products.find((x) => x.id === i.product_id);
@@ -868,7 +954,7 @@
     return `
       ${!S.has.images ? `<div class="notice">Bir nechta rasm yuklash uchun Supabase SQL Editor'da <code>supabase/migrations/003_banners_images.sql</code> faylini ishga tushiring.</div>` : ""}
       <div class="toolbar">
-        <div class="search">${I.search}<input class="inp" id="pQ" placeholder="Mahsulot qidirish" value="${esc(S.pQ)}"></div>
+        <div class="search">${I.search}<input class="inp" id="pQ" placeholder="Nomi, brendi yoki kodi" value="${esc(S.pQ)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="q-x" data-qclear="pQ" title="Tozalash">${I.x}</button></div>
         <select class="inp" id="pCat" style="width:auto;min-width:170px"><option value="">Barcha kategoriyalar</option>${S.cats.map((c) => `<option value="${c.id}" ${S.pCat == c.id ? "selected" : ""}>${esc(c.icon || "")} ${esc(c.name)}</option>`).join("")}</select>
       </div>
       <div class="pbar"><div class="chips" id="pChips">${prodChips()}</div>
@@ -890,8 +976,17 @@
     : `<input class="qinp ${p.stock === 0 ? "zero" : ""}" inputmode="numeric" data-q="stock:${p.id}" value="${p.stock ?? ""}" placeholder="∞" title="Bo'sh = cheklanmagan">`;
   const selBar = () => S.pSel ? `<div class="selbar"><b>${S.pSel.size} ta tanlandi</b><button class="btn sm" data-pselall>Hammasini tanlash</button>
       <button class="btn sm del" data-pseldel ${S.pSel.size ? "" : "disabled"}>${I.trash}O'chirish</button></div>` : "";
-  const shownProducts = () => { const q = S.pQ.trim().toLowerCase(), pf = P_FILTERS.find((x) => x[0] === S.pF)[2];
-    return S.products.filter((p) => inCat(p) && pf(p) && (!q || [p.name, p.name_ru, p.name_en, pcode(p.id)].some((s) => s && s.toLowerCase().includes(q)))); };
+  const prodText = (p) => [p.name, p.name_ru, p.name_en, ...varsOf(p.id).map((v) => v.name)].filter(Boolean).join(" ");
+  const catText = (p) => { const c = S.cats.find((x) => x.id === p.category_id); return c ? [c.name, c.name_ru, c.name_en].filter(Boolean).join(" ") : ""; };
+  // Qidiruvga mos tovarlar, eng mosi birinchi. Kategoriya va holat filtri bu yerda hisobga olinmaydi
+  function foundProducts() {
+    const q = S.pQ.trim(); if (!q) return S.products;
+    if (/^[xх]\s*\d+$/i.test(q)) { const code = codeOf(q), pre = "X" + q.replace(/\D/g, "");
+      return S.products.filter((p) => pcode(p.id) === code || pcode(p.id).startsWith(pre)).sort((a, b) => (pcode(b.id) === code) - (pcode(a.id) === code)); }
+    const byId = /^\d+$/.test(q) ? S.products.filter((p) => p.id === Number(q)) : [];
+    return [...byId, ...searchIn(S.products, q, prodText, catText).sort((a, b) => b[1] - a[1]).map((h) => h[0]).filter((p) => !byId.includes(p))];
+  }
+  const shownProducts = () => { const pf = P_FILTERS.find((x) => x[0] === S.pF)[2]; return foundProducts().filter((p) => inCat(p) && pf(p)); };
   // Buyurtmalarda bor tovar o'chirilmaydi, faqat yashiriladi: eski buyurtma rasmi va foyda hisobi saqlanib qoladi
   async function deleteProducts(ids) {
     const list = S.products.filter((p) => ids.includes(p.id)); if (!list.length) return false;
@@ -927,7 +1022,7 @@
           <button class="icon-btn" data-preview="${p.id}" title="Do'kondagidek ko'rish">${I.eye}</button><button class="icon-btn" data-edit="${p.id}" title="Tahrirlash">${I.edit}</button><button class="icon-btn pc-del" data-pdel="${p.id}" title="O'chirish">${I.trash}</button></div>
       </div></div>`;
   function productsList() {
-    const list = shownProducts();
+    const list = shownProducts(), elsewhere = !list.length && S.pQ.trim() ? foundProducts().length : 0;
     if (S.pSel) { const vis = new Set(list.map((p) => p.id)); S.pSel.forEach((id) => vis.has(id) || S.pSel.delete(id)); if ($("selBar")) $("selBar").innerHTML = selBar(); } // faqat ko'rinib turganlar tanlangan bo'ladi
     if (list.length && S.pView === "cards") return `<div class="pcards">${list.map(productCard).join("")}</div>`;
     return `${list.length ? `<div class="plist">
@@ -941,7 +1036,7 @@
           <div class="c-active"><label class="switch"><input type="checkbox" data-active="${p.id}" ${p.is_active ? "checked" : ""}><span></span></label></div>
           <div class="acts"><button class="icon-btn" data-preview="${p.id}" title="Do'kondagidek ko'rish">${I.eye}</button><button class="icon-btn" data-edit="${p.id}" title="Tahrirlash">${I.edit}</button></div>
         </div>`).join("")}</div>`
-      : `<div class="card empty"><div class="e">📦</div>${S.products.length ? "Hech narsa topilmadi" : "Hali mahsulot yo'q"}<div style="margin-top:14px"><button class="btn pri" data-act="newProduct">${I.plus}Mahsulot qo'shish</button></div></div>`}`;
+      : `<div class="card empty"><div class="e">📦</div>${S.products.length ? "Hech narsa topilmadi" : "Hali mahsulot yo'q"}${elsewhere ? `<div style="margin-top:14px"><button class="btn" data-pqall>Boshqa bo'limlarda ${elsewhere} ta bor, ko'rsatish</button></div>` : ""}<div style="margin-top:14px"><button class="btn pri" data-act="newProduct">${I.plus}Mahsulot qo'shish</button></div></div>`}`;
   }
   // Do'kon sahifasini ko'rish rejimida (index.html?korish=1) panel ustida ochadi
   function openPreview(id) {
@@ -1738,11 +1833,16 @@
     S.orders.forEach((o) => { if (o.status === "cancelled") return; const s = (stats[o.tg_user_id] = stats[o.tg_user_id] || { n: 0, v: 0 }); s.n++; s.v += Number(o.total); });
     return stats;
   }
+  function foundCustomers() {
+    const q = S.cuQ.trim(); if (!q) return S.customers;
+    const user = q.replace(/^@/, "").toLowerCase();
+    const list = S.customers.filter((c) => phoneHit(c.phone, q) || (c.username || "").toLowerCase().includes(user));
+    return [...new Set([...list, ...searchIn(S.customers, q, (c) => c.name || "").map((h) => h[0])])];
+  }
   function pCustomers() {
-    const q = S.cuQ.trim().toLowerCase();
     const stats = custStats();
     const done = S.customers.filter((c) => c.step === "done");
-    const list = S.customers.filter((c) => !q || (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q) || (c.username || "").toLowerCase().includes(q));
+    const list = foundCustomers();
     const byLang = ["uz", "ru", "en"].map((l) => [l, done.filter((c) => c.lang === l).length]);
     return `
       <div class="tiles">
@@ -1751,12 +1851,11 @@
         <div class="tile"><div class="l">🛍 Xarid qilgan</div><div class="v">${Object.keys(stats).length}</div></div>
         <div class="tile"><div class="l">🌐 Tillar</div><div class="v" style="font-size:16px;margin-top:10px">${byLang.map(([l, n]) => `${LANGF[l]} ${n}`).join("&nbsp;&nbsp;")}</div></div>
       </div>
-      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="cuQ" placeholder="Ism, telefon yoki @username" value="${esc(S.cuQ)}"></div></div>
+      <div class="toolbar"><div class="search">${I.search}<input class="inp" id="cuQ" placeholder="Ism, telefon yoki @username" value="${esc(S.cuQ)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="q-x" data-qclear="cuQ" title="Tozalash">${I.x}</button></div></div>
       <div id="listArea">${customersList(list, stats)}</div>`;
   }
   function customersList(list, stats) {
-    if (!list) { const q = S.cuQ.trim().toLowerCase(); stats = custStats();
-      list = S.customers.filter((c) => !q || (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q) || (c.username || "").toLowerCase().includes(q)); }
+    if (!list) { stats = custStats(); list = foundCustomers(); }
     return `${list.length ? `<div class="list">${list.slice(0, 300).map((c) => { const s = stats[c.tg_id];
         return `<div class="li" style="${c.step === "done" ? "" : "opacity:.6"}"><div class="avatar">${esc((c.name || "?").charAt(0).toUpperCase())}</div>
           <div class="tx"><b>${esc(c.name || "—")} <span style="font-weight:500">${LANGF[c.lang] || ""}</span></b>
@@ -1818,6 +1917,8 @@
     if ((el = e.target.closest("[data-editexp]"))) return expenseDrawer(S.expenses.find((x) => x.id == el.dataset.editexp));
     if ((el = e.target.closest("[data-pdel]"))) { if (await deleteProducts([+el.dataset.pdel])) render(true); return; }
     if (e.target.closest("[data-pselmode]")) { S.pSel = S.pSel ? null : new Set(); return render(true); }
+    if (e.target.closest("[data-pqall]")) { S.pCat = ""; S.pF = ""; return render(true); }
+    if ((el = e.target.closest("[data-qclear]"))) { const i = $(el.dataset.qclear); i.value = ""; i.oninput(); return i.focus(); }
     if (e.target.closest("[data-pselall]")) { shownProducts().forEach((p) => S.pSel.add(p.id)); return render(true); }
     if (e.target.closest("[data-pseldel]")) { if (await deleteProducts([...S.pSel])) { S.pSel = null; render(true); } return; }
     if ((el = e.target.closest("[data-pf]"))) { S.pF = el.dataset.pf; return refreshProducts(); }
