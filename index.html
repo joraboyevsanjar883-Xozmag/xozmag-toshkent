@@ -513,6 +513,9 @@
     if (hasVar(p)) { const vs = variantsOf(p.id); return vs.some((x) => x.stock == null) ? null : vs.reduce((t, x) => t + x.stock, 0); }
     return p.stock;
   };
+  // Tugagan tovar (barcha turlari 0) mijozga ko'rinmaydi; qoldiq qo'shilsa yoki buyurtma bekor bo'lsa o'zi qaytadi.
+  // S.products'da qoladi, shuning uchun eski buyurtmalar rasmi joyida turadi.
+  const visible = (p) => PREVIEW || stockOf(p) !== 0;
   const minPrice = (p) => (hasVar(p) ? Math.min(...variantsOf(p.id).map((v) => priceOf(p, v))) : priceOf(p));
   const pricesDiffer = (p) => hasVar(p) && new Set(variantsOf(p.id).map((v) => priceOf(p, v))).size > 1;
   const varLabel = (p) => loc(p, "variant_label") || T("variant");
@@ -598,7 +601,7 @@
       } catch (e) { console.error(e); S.loadErr = true; }
     }
     S.loaded = true;
-    for (const k of Object.keys(S.cart)) { const { p, v } = parseKey(k); if (!p || (hasVar(p) && !v) || (!hasVar(p) && v)) delete S.cart[k]; }
+    for (const k of Object.keys(S.cart)) { const { p, v } = parseKey(k); if (!p || (hasVar(p) && !v) || (!hasVar(p) && v) || stockOf(p, v) === 0) delete S.cart[k]; }
     ls.set("xt_cart", S.cart);
     render();
   }
@@ -651,7 +654,7 @@
     const catMatch = q ? S.categories.filter((c) => [c.name, c.name_ru, c.name_en].some((s) => s && s.toLowerCase().includes(q))).map((c) => c.id) : [];
     const match = (p) => !q || catMatch.includes(p.category_id) ||
       [p.name, p.name_ru, p.name_en, p.description, "X" + String(p.id).padStart(3, "0")].some((s) => s && s.toLowerCase().includes(q));
-    const list = sortList(S.products.filter((p) => (!S.cat || p.category_id == S.cat) && match(p)));
+    const list = sortList(S.products.filter((p) => visible(p) && (!S.cat || p.category_id == S.cat) && match(p)));
     const cat = S.categories.find((c) => c.id == S.cat);
     const showBanners = !q && !S.cat && S.banners.length;
 
@@ -707,7 +710,7 @@
   }
 
   function viewFav() {
-    const list = S.fav.map(product).filter(Boolean);
+    const list = S.fav.map(product).filter((p) => p && visible(p));
     return `<div class="page-head"><h1>${esc(T("fav"))}</h1></div>
       <div class="pad" style="padding:10px 8px">${list.length ? `<div class="grid" style="padding:0">${list.map(cardHtml).join("")}</div>`
         : emptyHtml("♡", T("no_fav_t"), T("no_fav"), T("to_shop"))}</div>`;
@@ -777,7 +780,7 @@
     const ph = [...new Set([v && v.image_url, ...photos(p)].filter(Boolean))];
     const st = v ? v.stock : p.stock;
     const isFav = S.fav.includes(p.id);
-    const sim = S.products.filter((x) => x.id !== p.id && x.category_id === p.category_id).slice(0, 6);
+    const sim = S.products.filter((x) => x.id !== p.id && visible(x) && x.category_id === p.category_id).slice(0, 6);
     const cat = S.categories.find((c) => c.id === p.category_id);
     return `<div class="pp-gallery">
         <div class="pp-top"><button data-back aria-label="back">${I.back}</button><button class="fav ${isFav ? "on" : ""}" data-fav="${p.id}">${I.heart}</button></div>
@@ -872,14 +875,14 @@
   // ================= CHIZISH =================
   const TABS = ["home", "fav", "cart", "orders"];
   function renderTabbar() {
-    const n = cartCount();
+    const n = cartCount(), nFav = S.loaded ? S.fav.map(product).filter((p) => p && visible(p)).length : S.fav.length;
     const show = TABS.includes(S.view);
     $("tabbar").classList.toggle("hidden", !show);
     document.body.classList.toggle("no-tabbar", !show);
     if (!show) return;
     const items = [["home", I.home, "tab_home"], ["fav", I.heart, "tab_fav"], ["cart", I.cart, "tab_cart"], ["orders", I.box, "tab_orders"]];
     $("tabbar").innerHTML = items.map(([k, ic, t]) => `<button class="tab ${S.view === k ? "active" : ""}" data-tab="${k}">${ic}<span>${esc(T(t))}</span>
-      ${k === "cart" && n ? `<span class="bdg">${n > 99 ? "99+" : n}</span>` : ""}${k === "fav" && S.fav.length ? `<span class="bdg" style="background:var(--primary)">${S.fav.length}</span>` : ""}</button>`).join("");
+      ${k === "cart" && n ? `<span class="bdg">${n > 99 ? "99+" : n}</span>` : ""}${k === "fav" && nFav ? `<span class="bdg" style="background:var(--primary)">${nFav}</span>` : ""}</button>`).join("");
   }
 
   function renderActionbar() {
@@ -1102,6 +1105,7 @@
       S.lastOrderId = res.order_id; S.form.comment = ""; S.loc = null;
       notify("success"); S.sending = false;
       history_.length = 0; S.view = "success"; lastView = null; render({ top: true });
+      if (!DEMO) loadData();   // qoldiqlar yangilansin
     } catch (e) {
       S.sending = false; renderActionbar(); showErr(e.message);
       if (!DEMO) loadData();
