@@ -307,6 +307,7 @@
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar) + var(--safe-b) + 14px);
     background: rgba(31,32,38,.94); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 13.5px; z-index: 80;
     animation: fadein .2s; max-width: 90vw; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  .pv-tag { position: absolute; left: 6px; bottom: 6px; background: rgba(31,32,38,.8); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 7px; }
   .demo { background: #fff4d6; color: #6b5200; font-size: 11.5px; text-align: center; padding: 5px 10px; }
 </style>
 </head>
@@ -322,6 +323,10 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTG = !!(tg && tg.initData);
   const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY;
+  // Ko'rish rejimi (?korish=1): admin yashirin mahsulotlarni ham do'kondagidek ko'radi.
+  // Admin paneldagi sessiya bilan ishlaydi, RLS uni tekshiradi. Buyurtma berilmaydi, savat saqlanmaydi.
+  const PREVIEW = !DEMO && new URLSearchParams(location.search).get("korish") === "1";
+  let previewToken = null;
   const $ = (id) => document.getElementById(id);
   if (CFG.PRIMARY_COLOR) document.documentElement.style.setProperty("--primary", CFG.PRIMARY_COLOR);
 
@@ -463,8 +468,8 @@
     return "uz";
   }
   const ls = {
-    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    get(k, d) { if (PREVIEW) return d; try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { if (PREVIEW) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
 
   // ================= HOLAT =================
@@ -526,6 +531,7 @@
 
   function setQty(key, qty, silent) {
     const { p, v } = parseKey(key); if (!p) return;
+    if (PREVIEW) return toast("Ko'rish rejimi: buyurtma berilmaydi");
     if (hasVar(p) && !v) return openProduct(p.id);   // turi bor mahsulot — avval turini tanlash kerak
     key = keyOf(p, v);
     const before = S.cart[key] || 0, mx = maxQty(p, v);
@@ -546,11 +552,12 @@
 
   // ================= TARMOQ =================
   async function api(path) {
-    const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}` } });
+    const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${previewToken || CFG.SUPABASE_ANON_KEY}` } });
     if (!r.ok) throw new Error(await r.text());
     return r.json();
   }
   async function fn(name, body) {
+    if (PREVIEW) throw new Error("Ko'rish rejimi");
     const r = await fetch(`${CFG.SUPABASE_URL}/functions/v1/${name}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}` },
@@ -562,15 +569,24 @@
   }
   // Tan narxi (cost_price) mijozlarga yopiq — shuning uchun ustunlar aniq sanab o'tiladi
   const PRODUCT_COLS = "id,category_id,name,name_ru,name_en,description,description_ru,description_en,price,old_price,unit,stock,image_url,images,is_active,created_at";
+  async function previewLogin() {
+    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const auth = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY).auth;
+    const { data } = await auth.getSession();
+    previewToken = data.session && data.session.access_token;
+    auth.onAuthStateChange((_, s) => { previewToken = s && s.access_token; });
+    return !!previewToken;
+  }
   async function loadData() {
     S.loadErr = false;
     if (DEMO) { Object.assign(S, demoData()); }
     else {
       try {
+        const act = PREVIEW ? "" : "&is_active=eq.true";
         const [cats, prods, vars] = await Promise.all([
           api("categories?select=*&order=sort.asc,id.asc"),
           // variant_label ustunlari 007-SQL'dan keyin paydo bo'ladi — bo'lmasa eski so'rov ishlatiladi
-          api("products?select=" + PRODUCT_COLS + ",variant_label,variant_label_ru,variant_label_en&is_active=eq.true&order=id.desc")
+          api("products?select=" + PRODUCT_COLS + ",variant_label,variant_label_ru,variant_label_en" + act + "&order=id.desc")
             .catch(() => api("products?select=" + PRODUCT_COLS + "&is_active=eq.true&order=id.desc")),
           api("product_variants?select=id,product_id,name,name_ru,name_en,price,old_price,stock,image_url,color,sort&is_active=eq.true&order=sort.asc,id.asc").catch(() => []),
         ]);
@@ -603,6 +619,7 @@
     return `<div class="card">
       <div class="img" data-open="${p.id}">${imgTag(p)}
         ${sale ? `<span class="badge-sale">−${salePct(p)}%</span>` : ""}
+        ${PREVIEW ? `<span class="pv-tag">X${String(p.id).padStart(3, "0")}${p.is_active ? "" : " · yashirin"}</span>` : ""}
         ${st === 0 ? `<div class="badge-out"><span>${esc(T("out"))}</span></div>` : ""}
         <button class="fav ${isFav ? "on" : ""}" data-fav="${p.id}" aria-label="♡">${I.heart}</button>
       </div>
@@ -910,7 +927,7 @@
     if (S.view === "product") setupDots("ppTrack", "ppDots");
     lastView = S.view;
     if (inTG) TABS.includes(S.view) || S.view === "register" ? tg.BackButton.hide() : tg.BackButton.show();
-    $("demoBanner").textContent = T("demo");
+    $("demoBanner").textContent = PREVIEW ? "Ko'rish rejimi: yashirin tovarlarni faqat siz ko'ryapsiz" : T("demo");
     document.documentElement.lang = S.lang;
   }
 
@@ -1051,6 +1068,7 @@
   }
   function showErr(m) { const e = $("formErr"); if (e) { e.textContent = m; e.classList.remove("hidden"); e.scrollIntoView({ block: "center", behavior: "smooth" }); } notify("error"); }
   async function submitOrder() {
+    if (PREVIEW) return;
     if (S.sending) return;
     readForm();
     const c = { name: S.form.name.trim(), phone: S.form.phone.trim(), address: S.form.address.trim(), comment: S.form.comment.trim(), delivery_type: S.delivery };
@@ -1187,7 +1205,19 @@
     const saved = ls.get("xt_customer", {});
     const u = inTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
     S.form = { name: saved.name || (u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : ""), phone: saved.phone || "", address: saved.address || "", comment: "" };
-    if (DEMO) $("demoBanner").classList.remove("hidden");
+    if (DEMO || PREVIEW) $("demoBanner").classList.remove("hidden");
+    if (PREVIEW) {
+      render();
+      if (!(await previewLogin().catch(() => false))) {
+        $("app").innerHTML = `<div class="center"><div class="big hi">🔒</div><h2>Avval admin panelga kiring</h2><p>Yashirin tovarlarni faqat do'kon egasi ko'ra oladi.</p><a class="btn-add" style="text-decoration:none" href="admin.html">Admin panelga kirish</a></div>`;
+        $("tabbar").classList.add("hidden");
+        return;
+      }
+      await loadData();
+      const id = new URLSearchParams(location.search).get("id");
+      if (id && product(id)) openProduct(id);
+      return;
+    }
     if (inTG && !DEMO) {
       try {
         const pr = await fn("profile", {});

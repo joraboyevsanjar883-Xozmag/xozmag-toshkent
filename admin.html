@@ -371,6 +371,12 @@
   .more-sheet button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 10px; font-weight: 600; font-size: 15px; border-radius: 12px; }
   .more-sheet button:hover { background: var(--card-2); }
   .more-sheet button svg { width: 22px; height: 22px; color: var(--text-2); }
+  .prow .acts { gap: 6px; }
+  .pv { position: fixed; inset: 0; z-index: 200; background: rgba(15,16,22,.6); display: grid; place-items: center; }
+  .pv-box { width: min(420px, 100vw); height: min(860px, 100dvh); background: var(--card); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .pv-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .pv iframe { flex: 1; width: 100%; border: 0; background: #f2f3f6; }
+  @media (max-width: 760px) { .pv-box { width: 100vw; height: 100dvh; border-radius: 0; } }
 </style>
 </head>
 <body>
@@ -410,6 +416,7 @@
     sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
     out: ic('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>'),
     plus: ic('<path d="M12 5v14M5 12h14"/>', 2.4),
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     edit: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
     trash: ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>', 2.4),
@@ -547,7 +554,7 @@
     if (S.page === "dash") return `<div class="seg">${[[7, "7 kun"], [30, "30 kun"], [90, "90 kun"]].map(([d, t]) => `<button data-period="${d}" class="${S.period === d ? "active" : ""}">${t}</button>`).join("")}</div>`;
     if (S.page === "orders") return `<button class="icon-btn" data-act="refresh" title="Yangilash">${I.refresh}</button>`;
     if (S.page === "finance" && S.has.finance) return `<button class="btn sm" data-act="csv">${I.down}<span class="t">Excel</span></button><button class="btn pri sm" data-act="newExpense">${I.plus}<span class="t">Xarajat</span></button>`;
-    if (S.page === "products") return `<button class="btn pri sm" data-act="newProduct">${I.plus}<span class="t">Mahsulot</span></button>`;
+    if (S.page === "products") return `<button class="btn sm" data-preview="" title="Mijoz ko'radigan ko'rinish">${I.eye}<span class="t">Ko'rish</span></button><button class="btn pri sm" data-act="newProduct">${I.plus}<span class="t">Mahsulot</span></button>`;
     if (S.page === "categories") return `<button class="btn pri sm" data-act="newCat">${I.plus}<span class="t">Kategoriya</span></button>`;
     if (S.page === "banners" && S.has.banners) return `<button class="btn pri sm" data-act="newBanner">${I.plus}<span class="t">Banner</span></button>`;
     return "";
@@ -847,10 +854,21 @@
             ? `<button class="qinp" data-edit="${p.id}" style="text-align:left;cursor:pointer" title="Turlar bo'yicha qoldiq">${varStockSum(p.id) ?? "∞"} <span style="font-weight:500;color:var(--hint);font-size:12px">· ${varsOf(p.id).length} tur</span></button>`
             : `<input class="qinp ${p.stock === 0 ? "zero" : ""}" inputmode="numeric" data-q="stock:${p.id}" value="${p.stock ?? ""}" placeholder="∞" title="Bo'sh = cheklanmagan">`}</div>
           <div class="c-active"><label class="switch"><input type="checkbox" data-active="${p.id}" ${p.is_active ? "checked" : ""}><span></span></label></div>
-          <div class="acts"><button class="icon-btn" data-edit="${p.id}" title="Tahrirlash">${I.edit}</button></div>
+          <div class="acts"><button class="icon-btn" data-preview="${p.id}" title="Do'kondagidek ko'rish">${I.eye}</button><button class="icon-btn" data-edit="${p.id}" title="Tahrirlash">${I.edit}</button></div>
         </div>`).join("")}</div>`
       : `<div class="card empty"><div class="e">📦</div>${S.products.length ? "Hech narsa topilmadi" : "Hali mahsulot yo'q"}<div style="margin-top:14px"><button class="btn pri" data-act="newProduct">${I.plus}Mahsulot qo'shish</button></div></div>`}`;
   }
+  // Do'kon sahifasini ko'rish rejimida (index.html?korish=1) panel ustida ochadi
+  function openPreview(id) {
+    const o = document.createElement("div");
+    o.className = "pv";
+    o.innerHTML = `<div class="pv-box"><div class="pv-head"><b>Do'kondagi ko'rinishi</b><button class="btn sm" data-pvclose>Yopish</button></div>
+      <iframe src="index.html?korish=1${id ? "&id=" + Number(id) : ""}" title="Do'kondagi ko'rinishi"></iframe></div>`;
+    o.addEventListener("click", (e) => { if (e.target === o || e.target.closest("[data-pvclose]")) { o.remove(); document.body.style.overflow = ""; } });
+    document.body.style.overflow = "hidden";
+    document.body.appendChild(o);
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-preview]"); if (b) openPreview(b.dataset.preview); });
   async function quickSave(inp) {
     const [field, id] = inp.dataset.q.split(":"); const p = S.products.find((x) => x.id == id);
     const raw = inp.value.replace(/\s/g, "");
