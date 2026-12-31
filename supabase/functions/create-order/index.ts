@@ -59,6 +59,8 @@ Deno.serve(async (req) => {
   }
 
   const orderId = data.order_id;
+  // Dostavka narxi hali kelishilmagan: jami summaga kirmagani xabarda aytiladi
+  const noFee = c.delivery_type !== "pickup" && !Number(data.delivery_fee);
   const { data: rows } = await db.from("order_items").select("*").eq("order_id", orderId).order("id");
 
   const lines = (rows ?? [])
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
     ADMIN_CHAT_ID,
     `🛒 <b>Yangi buyurtma #${orderId}</b>\n\n${lines}\n\n` +
       (Number(data.delivery_fee) ? `🚚 Yetkazib berish: ${som(data.delivery_fee)}\n` : "") +
-      `<b>Jami: ${som(data.total)}</b>\n\n` +
+      `<b>${t("uz", noFee ? "total_nod" : "total")}: ${som(data.total)}</b>\n\n` +
       `👤 ${esc(c.name)} (${who})\n📞 ${esc(phone)}\n` +
       (c.delivery_type === "pickup" ? "🏪 O'zi olib ketadi\n" : (String(c.address ?? "").trim() ? `📍 ${esc(c.address)}\n` : "")) +
       (hasLoc ? `🗺 <a href="https://yandex.uz/maps/?pt=${lng},${lat}&amp;z=17&amp;l=map">Yandex xarita</a> · <a href="https://maps.google.com/?q=${lat},${lng}">Google xarita</a>\n` : "") +
@@ -87,7 +89,8 @@ Deno.serve(async (req) => {
 
   await sendMessage(
     user.id,
-    t(lang, "order_ok", { shop: esc(SHOP_NAME), id: orderId, total: som(data.total, lang) }),
+    t(lang, "order_ok", { shop: esc(SHOP_NAME), id: orderId, total: som(data.total, lang),
+      total_label: t(lang, noFee ? "total_nod" : "total"), delivery_note: noFee ? t(lang, "delivery_excl") : "" }),
   );
 
   return json({ ok: true, order_id: orderId, total: data.total });

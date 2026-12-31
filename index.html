@@ -374,7 +374,7 @@
       cart: "Savat", cart_empty_t: "Savatda hozircha mahsulot yo'q", cart_empty: "Bosh sahifadagi to'plamlardan boshlang yoki kerakli mahsulotni qidiruv orqali toping",
       to_shop: "Xaridni boshlash", clear: "Tozalash", your_order: "Buyurtmangiz", goods: "Mahsulotlar ({n})", discount: "Chegirma",
       total: "Jami", to_checkout: "Rasmiylashtirish", checkout: "Rasmiylashtirish", how: "Qabul qilish usuli",
-      deliv_km: "Dostavka narxi masofaga (km) qarab. Aniq narxni operator siz bilan gaplashganda aytadi.", total_nod: "Jami (dostavkasiz)", delivery: "Yetkazib berish", delivery_s: "Kuryer orqali", pickup: "Olib ketish", pickup_s: "Do'kondan",
+      upto: "{s}gacha", deliv_km: "Dostavka narxi masofaga (km) qarab. Aniq narxni operator siz bilan gaplashganda aytadi.", total_nod: "Jami (dostavkasiz)", delivery: "Yetkazib berish", delivery_s: "Kuryer orqali", pickup: "Olib ketish", pickup_s: "Do'kondan",
       contact: "Qabul qiluvchi", name: "Ism", phone: "Telefon raqam", address: "Manzil", address_ph: "Tuman, ko'cha, uy, mo'ljal",
       comment: "Izoh", comment_ph: "Masalan: soat 18:00 dan keyin", pickup_addr: "Do'kon manzili: {a}",
       pay_note: "To'lov — qabul qilishda naqd yoki karta orqali. Yetkazib berish narxi operator bilan kelishiladi.",
@@ -406,7 +406,7 @@
       cart: "Корзина", cart_empty_t: "В корзине пока нет товаров", cart_empty: "Начните с подборок на главной или найдите нужный товар через поиск",
       to_shop: "Начать покупки", clear: "Очистить", your_order: "Ваш заказ", goods: "Товары ({n})", discount: "Скидка",
       total: "Итого", to_checkout: "Оформить", checkout: "Оформление", how: "Способ получения",
-      deliv_km: "Стоимость доставки зависит от расстояния (км). Точную цену оператор назовёт при разговоре.", total_nod: "Итого (без доставки)", delivery: "Доставка", delivery_s: "Курьером", pickup: "Самовывоз", pickup_s: "Из магазина",
+      upto: "до {s}", deliv_km: "Стоимость доставки зависит от расстояния (км). Точную цену оператор назовёт при разговоре.", total_nod: "Итого (без доставки)", delivery: "Доставка", delivery_s: "Курьером", pickup: "Самовывоз", pickup_s: "Из магазина",
       contact: "Получатель", name: "Имя", phone: "Номер телефона", address: "Адрес", address_ph: "Район, улица, дом, ориентир",
       comment: "Комментарий", comment_ph: "Например: после 18:00", pickup_addr: "Адрес магазина: {a}",
       pay_note: "Оплата при получении — наличными или картой. Стоимость доставки согласовывается с оператором.",
@@ -438,7 +438,7 @@
       cart: "Cart", cart_empty_t: "Your cart is empty", cart_empty: "Start with the picks on the home page or find what you need with search",
       to_shop: "Start shopping", clear: "Clear", your_order: "Your order", goods: "Items ({n})", discount: "Discount",
       total: "Total", to_checkout: "Checkout", checkout: "Checkout", how: "Delivery method",
-      deliv_km: "Delivery price depends on the distance (km). The operator will tell you the exact price.", total_nod: "Total (without delivery)", delivery: "Delivery", delivery_s: "By courier", pickup: "Pickup", pickup_s: "From the store",
+      upto: "up to {s}", deliv_km: "Delivery price depends on the distance (km). The operator will tell you the exact price.", total_nod: "Total (without delivery)", delivery: "Delivery", delivery_s: "By courier", pickup: "Pickup", pickup_s: "From the store",
       contact: "Recipient", name: "Name", phone: "Phone number", address: "Address", address_ph: "District, street, building, landmark",
       comment: "Comment", comment_ph: "E.g.: after 6 pm", pickup_addr: "Store address: {a}",
       pay_note: "Pay on delivery, cash or card. Delivery cost is agreed with the operator.",
@@ -854,7 +854,8 @@
         <div class="meta">${new Date(o.created_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })} · ${esc(T("pcs", { n: its.reduce((s, i) => s + i.qty, 0) }))}</div>
         <div class="thumbs">${thumbs}</div>
         <div class="items">${its.map((i) => `${esc(i.name)} × ${i.qty}`).join(", ")}</div>
-        <div class="ot"><span>${esc(T("total"))}</span><span>${fmt(o.total)}</span></div>
+        ${Number(o.delivery_fee) ? `<div class="meta" style="display:flex;justify-content:space-between"><span>🚚 ${esc(T("deliv_t"))}</span><span>${fmt(o.delivery_fee)}</span></div>` : ""}
+        <div class="ot"><span>${esc(T(o.delivery_type === "delivery" && !Number(o.delivery_fee) ? "total_nod" : "total"))}</span><span>${fmt(o.total)}</span></div>
       </div>`;
     }).join("");
   }
@@ -863,9 +864,9 @@
   const minOrder = () => Number(S.set.min_order) || 0;
   const hasPickup = () => !!setL("address");
   const deliveryFee = () => (S.delivery === "delivery" && !deliveryRange() ? Number(S.set.delivery_fee) || 0 : 0);
-  // Oraliq narx (masalan 20 000 – 40 000): jami summaga qo'shilmaydi, aniq narxni operator km ga qarab aytadi
+  // Eng ko'pi bilan narx (masalan «40 000 so'mgacha»): jami summaga qo'shilmaydi, aniq narxni operator km ga qarab aytadi
   const deliveryRange = () => Number(S.set.delivery_max) > 0;
-  const deliveryText = () => deliveryRange() ? (Number(S.set.delivery_min) ? num(S.set.delivery_min) + " – " : "") + fmt(S.set.delivery_max)
+  const deliveryText = () => deliveryRange() ? T("upto", { s: fmt(S.set.delivery_max) })
     : Number(S.set.delivery_fee) ? fmt(S.set.delivery_fee) : "";
   const supportUrl = () => { const u = (S.set.support_tg || "").trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//, ""); return u ? "https://t.me/" + u : ""; };
   const supportBtn = (style = "") => supportUrl() ? `<a class="btn-add" style="height:46px;text-decoration:none;background:var(--primary-soft);color:var(--primary);${style}" href="${esc(supportUrl())}" target="_blank" rel="noopener">${I.send}${esc(T("support"))}</a>` : "";
@@ -924,7 +925,7 @@
       html = `<div class="sum"><small>${esc(T("total"))}</small><b>${fmt(cartTotal())}</b></div><button class="main" data-go="checkout" ${blocked ? "disabled" : ""}>${esc(T("to_checkout"))}</button>`;
       above = true;
     } else if (S.view === "checkout") {
-      html = `<div class="sum"><small>${esc(T("total"))}</small><b>${fmt(cartTotal() + deliveryFee())}</b></div><button class="main" id="submitBtn" ${S.sending ? "disabled" : ""}>${esc(S.sending ? T("sending") : T("order_btn"))}</button>`;
+      html = `<div class="sum"><small>${esc(T(S.delivery === "delivery" && deliveryRange() ? "total_nod" : "total"))}</small><b>${fmt(cartTotal() + deliveryFee())}</b></div><button class="main" id="submitBtn" ${S.sending ? "disabled" : ""}>${esc(S.sending ? T("sending") : T("order_btn"))}</button>`;
     } else if (S.view === "product") {
       const p = product(S.productId);
       if (p) {
@@ -1125,7 +1126,7 @@
         await new Promise((r) => setTimeout(r, 700));
         const orders = ls.get("xt_demo_orders", []);
         res = { order_id: 1000 + orders.length + 1 };
-        orders.unshift({ id: res.order_id, total: cartTotal(), status: "new", created_at: new Date().toISOString(),
+        orders.unshift({ id: res.order_id, total: cartTotal() + deliveryFee(), delivery_fee: deliveryFee(), delivery_type: S.delivery, status: "new", created_at: new Date().toISOString(),
           order_items: cartItems().map(({ p, v, qty }) => ({ product_id: p.id, variant_id: v ? v.id : null, name: loc(p, "name") + (v ? " — " + loc(v, "name") : ""), price: priceOf(p, v), qty })) });
         ls.set("xt_demo_orders", orders);
       } else {
@@ -1217,7 +1218,7 @@
       { id: 2, title: "Hammasi 10 000 so'm", title_ru: "Всё по 10 000 сум", title_en: "Everything 10,000 UZS", subtitle: "Kundalik kerakli mollar", subtitle_ru: "Товары на каждый день", subtitle_en: "Everyday essentials", bg_color: "#ff2d6f", category_id: 4 },
       { id: 3, title: "Chinni idishlar", title_ru: "Фарфоровая посуда", title_en: "Porcelain dishes", subtitle: "Paxtagul to'plamlari", subtitle_ru: "Наборы «Пахтагуль»", subtitle_en: "Paxtagul sets", bg_color: "#0fa37f", category_id: 3 },
     ];
-    const set = { support_tg: "xozmag_support", delivery_fee: 0, delivery_min: 20000, delivery_max: 40000, min_order: 50000,
+    const set = { support_tg: "xozmag_support", delivery_fee: 0, delivery_max: 40000, min_order: 50000,
       work_hours: { uz: "Har kuni 08:00 – 22:00", ru: "Ежедневно 08:00 – 22:00", en: "Daily 8:00 AM – 10:00 PM" },
       delivery_note: { uz: "Faqat Toshkent shahri bo'ylab", ru: "Только по городу Ташкент", en: "Tashkent city only" },
       payment_info: { uz: "Istalgan usulda — operator siz bilan bog'langanda kelishiladi", ru: "Любым способом — согласуется с оператором при звонке", en: "Any method — agreed with the operator when they contact you" } };
