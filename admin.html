@@ -181,7 +181,7 @@
 
   /* -------- Products -------- */
   .plist { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
-  .prow { display: grid; grid-template-columns: 56px 1fr 130px 100px 56px 80px; gap: 14px; align-items: center; padding: 10px 16px;
+  .prow { display: grid; grid-template-columns: 56px 1fr 172px 100px 56px 80px; gap: 14px; align-items: center; padding: 10px 16px;
     border-bottom: 1px solid var(--line); }
   .prow:last-child { border-bottom: 0; }
   .prow.head { font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--hint); font-weight: 700; padding: 10px 16px; background: var(--card-2); }
@@ -387,10 +387,28 @@
   .pc-name { font-weight: 700; font-size: 14.5px; line-height: 1.35; cursor: pointer; }
   .pcard small { color: var(--hint); font-size: 12px; }
   .pc-cost b { color: var(--text); }
-  .pc-in { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .pc-in { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; margin-top: auto; }
   .pc-in label { font-size: 12px; color: var(--hint); font-weight: 600; min-width: 0; }
   .pc-in .qinp { margin-top: 4px; }
   .qinp.need { border-color: #e39a2d; }
+  .pctw { display: flex; gap: 6px; align-items: center; }
+  .pctw > input { flex: 1; min-width: 0; }
+  .pc-in .pctw { margin-top: 4px; } .pc-in .pctw .qinp { margin-top: 0; padding: 0 8px; }
+  .pct-b { flex: 0 0 36px; height: 36px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 15px; }
+  .pct-b:hover { background: var(--primary); color: #fff; }
+  .db .pct-b { flex-basis: 42px; height: 42px; }
+  @media (max-width: 560px) { .pc-in { grid-template-columns: 1fr; } }
+  .more-sheet.pct { z-index: 80; justify-content: center; }
+  .more-sheet.pct .in { max-width: 460px; padding-left: 16px; padding-right: 16px; max-height: 92vh; overflow: auto; }
+  @media (min-width: 901px) { .more-sheet.pct { align-items: center; } .more-sheet.pct .in { border-radius: 20px; } }
+  .pct h3 { margin: 0 0 2px; font-size: 17px; } .pct .muted { margin-bottom: 8px; }
+  .pct-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .more-sheet .pct-g button { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 10px 12px; background: var(--card-2); border: 1.5px solid transparent; text-align: left; }
+  .more-sheet .pct-g button:hover, .more-sheet .pct-g button.on { border-color: var(--primary); }
+  .more-sheet .pct-g button:disabled { opacity: .5; pointer-events: none; }
+  .pct-g .k { grid-row: span 2; font-size: 18px; font-weight: 800; color: var(--primary); }
+  .pct-g .p { font-weight: 700; white-space: nowrap; } .pct-g small { color: var(--hint); font-size: 12px; font-weight: 500; }
+  .more-sheet .pct-x { justify-content: center; margin-top: 8px; color: var(--text-2); }
   .pc-foot { display: flex; align-items: center; gap: 8px; font-size: 13px; }
   .pc-on { margin-right: auto; } .pc-del:hover { color: var(--bad); }
   .pcard.sel { outline: 3px solid var(--primary); } .prow.sel { background: var(--primary-soft); opacity: 1; }
@@ -1017,7 +1035,7 @@
         <div class="pc-name" data-edit="${p.id}">${esc(p.name)}</div>
         <small><span class="pcode">${pcode(p.id)}</span> ${esc(catName(p.category_id))}</small>
         ${S.has.cost && p.cost_price != null ? `<small class="pc-cost">Olish narxi: <b>${num(p.cost_price)}</b></small>` : ""}
-        <div class="pc-in"><label>Narx, so'm<input class="qinp ${noPrice(p) ? "need" : ""}" inputmode="numeric" data-q="price:${p.id}" value="${num(p.price)}"></label><label>Qoldiq${stockCell(p)}</label></div>
+        <div class="pc-in"><label>Narx, so'm<div class="pctw"><input class="qinp ${noPrice(p) ? "need" : ""}" inputmode="numeric" data-q="price:${p.id}" value="${num(p.price)}">${pctBtn(p.id)}</div></label><label>Qoldiq${stockCell(p)}</label></div>
         <div class="pc-foot"><label class="switch"><input type="checkbox" data-active="${p.id}" ${p.is_active ? "checked" : ""}><span></span></label><span class="pc-on">Sotuvda</span>
           <button class="icon-btn" data-preview="${p.id}" title="Do'kondagidek ko'rish">${I.eye}</button><button class="icon-btn" data-edit="${p.id}" title="Tahrirlash">${I.edit}</button><button class="icon-btn pc-del" data-pdel="${p.id}" title="O'chirish">${I.trash}</button></div>
       </div></div>`;
@@ -1031,7 +1049,7 @@
           <div class="pimg" data-photo="${p.id}" style="cursor:pointer" title="Rasmni ochish">${thumb(p)}</div>
           <div class="pname" data-edit="${p.id}" style="cursor:pointer;min-width:0"><b>${esc(p.name)}</b><small><span class="pcode">${pcode(p.id)}</span> ${esc(catName(p.category_id))}${p.old_price ? ` · <s>${num(p.old_price)}</s>` : ""}${p.is_active ? "" : " · yashirin"}${soldOut(p) ? " · tugagan" : ""}</small>
             ${S.has.cost ? (p.cost_price != null ? `<small class="${p.price - p.cost_price < 0 ? "neg" : "pos"}">tan ${num(p.cost_price)} · foyda ${num(p.price - p.cost_price)} (${p.price ? Math.round(((p.price - p.cost_price) / p.price) * 100) : 0}%)</small>` : `<small class="warn">tan narxi kiritilmagan</small>`) : ""}</div>
-          <div class="c-price"><input class="qinp" inputmode="numeric" data-q="price:${p.id}" value="${num(p.price)}" title="Narxni o'zgartirib Enter bosing"></div>
+          <div class="c-price pctw"><input class="qinp" inputmode="numeric" data-q="price:${p.id}" value="${num(p.price)}" title="Narxni o'zgartirib Enter bosing">${pctBtn(p.id)}</div>
           <div class="c-stock">${stockCell(p)}</div>
           <div class="c-active"><label class="switch"><input type="checkbox" data-active="${p.id}" ${p.is_active ? "checked" : ""}><span></span></label></div>
           <div class="acts"><button class="icon-btn" data-preview="${p.id}" title="Do'kondagidek ko'rish">${I.eye}</button><button class="icon-btn" data-edit="${p.id}" title="Tahrirlash">${I.edit}</button></div>
@@ -1095,6 +1113,50 @@
     toast(field === "price" ? "Narx saqlandi" : "Qoldiq saqlandi");
   }
 
+  // ---- Foiz qo'shib sotuv narxini chiqarish (faqat admin panelda, bazaga foiz yozilmaydi) ----
+  const PCTS = [20, 30, 40, 50, 60, 70, 80];
+  const pctBtn = (id) => (S.has.cost ? `<button type="button" class="pct-b" data-pct="${id}" title="Foiz qo'shib narx chiqarish">%</button>` : "");
+  const pctPrice = (cost, pct) => Math.ceil((Number(cost) * (100 + pct)) / 10000) * 100; // 100 so'mgacha yuqoriga yaxlitlanadi
+  // O'z narxi yoki o'z tan narxi bor turlar ham shu foiz bilan hisoblanadi, qolganlari asosiy narxni oladi
+  const pctVars = (vs) => vs.filter((v) => v.price != null || v.cost_price != null);
+  function pctSheet({ name, cost, price, vars, onPick }) {
+    const s = document.createElement("div"); s.className = "more-sheet pct";
+    const nv = pctVars(vars).length;
+    s.innerHTML = `<div class="in"><div class="grab"></div><h3>Necha foiz qo'shamiz?</h3><div class="muted">${esc(name || "Yangi mahsulot")}</div>
+      <label class="lb">Olingan narx, so'm</label><input class="inp" inputmode="numeric" value="${cost == null || isNaN(cost) ? "" : num(cost)}" placeholder="Masalan: 43 945">
+      <div class="pct-g"></div>${nv ? `<div class="muted" style="margin:10px 0 0">${nv} ta turning o'z narxi ham shu foiz bilan hisoblanadi.</div>` : ""}<button type="button" class="pct-x">Bekor</button></div>`;
+    const inp = s.querySelector("input"), g = s.querySelector(".pct-g");
+    const read = () => { const c = Number(inp.value.replace(/\s/g, "")); return c > 0 ? Math.round(c) : null; };
+    const draw = () => { const c = read();
+      g.innerHTML = PCTS.map((k) => { const np = c && pctPrice(c, k);
+        return `<button type="button" data-k="${k}" class="${c && np === Number(price) ? "on" : ""}" ${c ? "" : "disabled"}><span class="k">${k}%</span><span class="p">${c ? num(np) : "—"}</span><small>${c ? `foyda ${num(np - c)}` : "narx yo'q"}</small></button>`; }).join(""); };
+    inp.oninput = draw; draw();
+    let busy = false;
+    s.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-k]"), c = read();
+      if (b && c && !busy) { busy = true; const ok = await onPick(c, +b.dataset.k); busy = false; if (ok !== false) s.remove(); }
+      else if (e.target === s || e.target.closest(".pct-x")) s.remove();
+    });
+    document.body.appendChild(s);
+    if (!read()) inp.focus();
+  }
+  function pctProduct(id) {
+    const p = S.products.find((x) => x.id == id); if (!p) return;
+    pctSheet({ name: p.name, cost: p.cost_price, price: p.price, vars: varsOf(p.id), onPick: async (cost, k) => {
+      const price = pctPrice(cost, k);
+      for (const v of pctVars(varsOf(p.id))) {
+        const vp = pctPrice(v.cost_price ?? cost, k);
+        const { error } = await sb.from("product_variants").update({ price: vp }).eq("id", v.id);
+        if (error) { toast("Saqlab bo'lmadi: " + error.message); return false; }
+        v.price = vp;
+      }
+      const { error } = await sb.from("products").update({ price, cost_price: cost }).eq("id", p.id);
+      if (error) { toast("Saqlab bo'lmadi: " + error.message); return false; }
+      p.price = price; p.cost_price = cost;
+      refreshProducts(); toast(`${k}% qo'shildi: ${som(price)}`);
+    } });
+  }
+
   const varsOf = (pid) => S.variants.filter((v) => v.product_id === pid);
   const VLABELS = [["Rang", "Цвет", "Color"], ["Hid", "Аромат", "Scent"], ["Hajm", "Объём", "Volume"], ["O'lcham", "Размер", "Size"],
     ["Tarkibi", "Состав", "Composition"], ["Turi", "Вид", "Type"], ["Og'irligi", "Вес", "Weight"]];
@@ -1124,7 +1186,7 @@
         <label class="lb">Tavsif</label>
         <textarea class="inp" id="fDesc" rows="3" placeholder="${L === "uz" ? "Mahsulot haqida qisqacha" : esc(pp.description || "")}">${esc(pp["description" + sfx] || "")}</textarea>
         <div class="grid2">
-          <div><label class="lb">Sotuv narxi, so'm *</label><input class="inp" id="fPrice" inputmode="numeric" value="${pp.price ?? ""}"></div>
+          <div><label class="lb">Sotuv narxi, so'm *</label><div class="pctw"><input class="inp" id="fPrice" inputmode="numeric" value="${pp.price ?? ""}">${S.has.cost ? `<button type="button" class="pct-b" data-fpct title="Foiz qo'shib narx chiqarish">%</button>` : ""}</div></div>
           <div><label class="lb">Tan narxi, so'm ${S.has.cost ? "" : "(006 SQL kerak)"}</label><input class="inp" id="fCost" inputmode="numeric" value="${pp.cost_price ?? ""}" placeholder="olingan narx" ${S.has.cost ? "" : "disabled"}></div>
           <div style="grid-column:1/-1"><div class="mhint" id="mHint">${marginHint(pp.price, pp.cost_price)}</div></div>
           <div><label class="lb">Eski narx (chegirma)</label><input class="inp" id="fOld" inputmode="numeric" value="${pp.old_price ?? ""}" placeholder="—"></div>
@@ -1210,7 +1272,12 @@
     });
     d.addEventListener("click", async (e) => {
       let el;
-      if ((el = e.target.closest("[data-ltab]"))) { readLang(); st.lang = el.dataset.ltab; rebody(); }
+      if (e.target.closest("[data-fpct]")) { readLang();
+        pctSheet({ name: st.p.name, cost: st.p.cost_price, price: st.p.price, vars: st.vars, onPick: (cost, k) => {
+          st.p.cost_price = cost; st.p.price = pctPrice(cost, k);
+          pctVars(st.vars).forEach((v) => { v.price = pctPrice(v.cost_price ?? cost, k); });
+          rebody(); } }); }
+      else if ((el = e.target.closest("[data-ltab]"))) { readLang(); st.lang = el.dataset.ltab; rebody(); }
       else if (e.target.closest("[data-vadd]")) { readLang(); if (!st.p.variant_label && !st.vars.length) { st.p.variant_label = "Rang"; st.p.variant_label_ru = "Цвет"; st.p.variant_label_en = "Color"; }
         st.vars.push({ name: "", is_active: true, stock: st.vars.length ? null : st.p.stock }); rebody(); const ins = d.querySelectorAll('[data-v$=".name"]'); ins[ins.length - 1].focus(); }
       else if ((el = e.target.closest("[data-vdel]"))) { readLang(); const [v] = st.vars.splice(+el.dataset.vdel, 1); if (v && v.id) st.removed.push(v.id); rebody(); }
@@ -1915,6 +1982,7 @@
     if (e.target.closest("[data-invall]")) { S.fin.invAll = !S.fin.invAll; S.fin.invOpen = true; return render(true); }
     if ((el = e.target.closest("[data-fsort]"))) { S.fin.sort = el.dataset.fsort; return render(true); }
     if ((el = e.target.closest("[data-editexp]"))) return expenseDrawer(S.expenses.find((x) => x.id == el.dataset.editexp));
+    if ((el = e.target.closest("[data-pct]"))) return pctProduct(el.dataset.pct);
     if ((el = e.target.closest("[data-pdel]"))) { if (await deleteProducts([+el.dataset.pdel])) render(true); return; }
     if (e.target.closest("[data-pselmode]")) { S.pSel = S.pSel ? null : new Set(); return render(true); }
     if (e.target.closest("[data-pqall]")) { S.pCat = ""; S.pF = ""; return render(true); }
