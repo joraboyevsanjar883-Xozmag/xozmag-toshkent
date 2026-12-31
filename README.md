@@ -17,6 +17,7 @@ Uy-ro'zg'or va xo'jalik mollari uchun Telegram ichida ochiladigan internet-do'ko
 | `supabase/migrations/008_broadcasts.sql` | Xabar tarqatish: tarix va botni bloklagan mijozlar — 007 dan keyin |
 | `supabase/migrations/009_delete_orders.sql` | Buyurtmalarni o'chirish/tozalash (admin) — faol buyurtmalar qoldig'i omborga qaytadi |
 | `supabase/migrations/010_order_item_photo.sql` | Buyurtmadagi har bir tovarning rasmi va kodi (X012) saqlanadi — 007 dan keyin |
+| `supabase/migrations/013_delivery_range.sql` | Yetkazib berish narxi oralig'i (dan – gacha) — 004 dan keyin |
 | `supabase/functions/` | Server funksiyalari: buyurtma qabul qilish, bot xabarlari |
 
 **Ishlash tartibi:**
@@ -107,7 +108,7 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://XXXX.supabase.co/func
 - **Mahsulot turlari:** mahsulot oynasida «Tur qo'shish» — masalan Palmolive sovunining 3 xil hidi. Har bir turning o'z qoldig'i, ixtiyoriy narxi, tan narxi, rasmi va rangi bor; mijoz Mini App'da turini tanlaydi.
 - **Xabarlar:** barcha mijozlarga bot orqali aksiya/yangilik — 3 tilda, rasm va «Do'konni ochish» tugmasi bilan. Avval «Sinov — guruhga», keyin «Yuborish». Haftasiga 1–2 tadan oshirmang.
 - **Moliya:** sotuv, tan narxi, yalpi va sof foyda, marja, xarajatlar, mahsulot va kategoriyalar bo'yicha foyda, Excel (CSV) eksport. Mahsulotga «Tan narxi» kiritilsa foyda hisoblanadi.
-- **Sozlamalar:** texnik yordam Telegram username'i, yetkazib berish narxi (buyurtmaga avtomatik qo'shiladi), minimal buyurtma, ish vaqti, to'lov, do'kon manzili (kiritilsa «Olib ketish» ochiladi).
+- **Sozlamalar:** texnik yordam Telegram username'i, yetkazib berish narxi (bitta narx buyurtmaga avtomatik qo'shiladi; «dan – gacha» oralig'i faqat ko'rsatiladi, aniq narxni operator aytadi), minimal buyurtma, ish vaqti, to'lov, do'kon manzili (kiritilsa «Olib ketish» ochiladi).
 - **Bosh panel:** tushum, buyurtmalar soni, o'rtacha chek, kunlik tushum grafigi, eng ko'p sotilganlar, kam qolgan mahsulotlar (7 / 30 / 90 kun).
 - **Tezkor tahrir:** Mahsulotlar ro'yxatida narx yoki qoldiqni bosib o'zgartiring va Enter bosing — darhol saqlanadi.
 - **Bannerlar:** Mini App tepasidagi aylanadigan reklama. Rang, rasm, 3 tildagi matn va bosilganda ochiladigan kategoriya tanlanadi.
