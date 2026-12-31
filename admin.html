@@ -1858,9 +1858,10 @@
         <label class="lb">Telegram username</label><input class="inp" data-set="support_tg" value="${esc(x.support_tg || "")}" placeholder="@xozmag_support">
         <label class="lb">Telefon (ixtiyoriy — bo'sh bo'lsa ko'rsatilmaydi)</label><input class="inp" data-set="phone" inputmode="tel" value="${esc(x.phone || "")}" placeholder="+998 90 123 45 67">
       </div>
-      <div class="card"><h3>🚚 Yetkazib berish va buyurtma</h3><div class="sub">Yetkazib berish narxi buyurtma summasiga avtomatik qo'shiladi</div>
+      <div class="card"><h3>🚚 Yetkazib berish va buyurtma</h3><div class="sub">«Dan» va «gacha» to'ldirilsa, mijoz oraliqni ko'radi va u jami summaga qo'shilmaydi: aniq narxni o'zingiz km ga qarab aytasiz. Faqat «dan» to'ldirilsa, narx bir xil bo'ladi va jami summaga o'zi qo'shiladi</div>
         <div class="grid2">
-          <div><label class="lb">Yetkazib berish narxi, so'm</label><input class="inp" data-set="delivery_fee" inputmode="numeric" value="${num(x.delivery_fee || 0)}"></div>
+          <div><label class="lb">Yetkazib berish, dan (so'm)</label><input class="inp" data-set="delivery_min" inputmode="numeric" value="${num(Number(x.delivery_max) ? x.delivery_min || 0 : x.delivery_fee || 0)}"></div>
+          <div><label class="lb">gacha (so'm)</label><input class="inp" data-set="delivery_max" inputmode="numeric" value="${Number(x.delivery_max) ? num(x.delivery_max) : ""}" placeholder="bo'sh = bir xil narx"></div>
           <div><label class="lb">Minimal buyurtma, so'm</label><input class="inp" data-set="min_order" inputmode="numeric" value="${num(x.min_order || 0)}"></div>
         </div>
         ${tri("delivery_note", "Yetkazib berish hududi / izoh", "Faqat Toshkent shahri bo'ylab")}
@@ -1883,10 +1884,15 @@
     document.querySelectorAll("[data-set]").forEach((el) => {
       const [k, l] = el.dataset.set.split("."); const v = el.value.trim();
       if (l) { row[k] = row[k] || {}; if (v) row[k][l] = v; }
-      else if (k === "delivery_fee" || k === "min_order") row[k] = Number(v.replace(/\D/g, "")) || 0;
+      else if (k === "delivery_min" || k === "delivery_max" || k === "min_order") row[k] = Number(v.replace(/\D/g, "")) || 0;
       else row[k] = v || null;
     });
     ["work_hours", "delivery_note", "payment_info", "address"].forEach((k) => { if (row[k] && !Object.keys(row[k]).length) row[k] = null; });
+    // Oraliq bo'lsa delivery_fee = 0 (jami summaga qo'shilmaydi), aks holda bir xil narx
+    if (row.delivery_max && !row.delivery_min) return toast("Yetkazib berishning «dan» narxini ham yozing");
+    if (row.delivery_max > row.delivery_min) row.delivery_fee = 0;
+    else if (row.delivery_max && row.delivery_max < row.delivery_min) return toast("«Gacha» narxi «dan» narxidan katta bo'lsin");
+    else { row.delivery_fee = row.delivery_min; row.delivery_min = 0; row.delivery_max = 0; }
     if (row.support_tg) row.support_tg = row.support_tg.replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "");
     const btn = $("saveSettings"); btn.disabled = true; btn.textContent = "Saqlanmoqda...";
     const { data, error } = await sb.from("settings").upsert(row).select().single();
