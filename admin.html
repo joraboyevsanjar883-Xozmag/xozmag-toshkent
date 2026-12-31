@@ -406,6 +406,7 @@
   .more-sheet .pct-g button { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 10px 12px; background: var(--card-2); border: 1.5px solid transparent; text-align: left; }
   .more-sheet .pct-g button:hover, .more-sheet .pct-g button.on { border-color: var(--primary); }
   .more-sheet .pct-g button:disabled { opacity: .5; pointer-events: none; }
+  .pct-g button:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pct-g .k { grid-row: span 2; font-size: 18px; font-weight: 800; color: var(--primary); }
   .pct-g .p { font-weight: 700; white-space: nowrap; } .pct-g small { color: var(--hint); font-size: 12px; font-weight: 500; }
   .more-sheet .pct-x { justify-content: center; margin-top: 8px; color: var(--text-2); }
@@ -1114,7 +1115,7 @@
   }
 
   // ---- Foiz qo'shib sotuv narxini chiqarish (faqat admin panelda, bazaga foiz yozilmaydi) ----
-  const PCTS = [20, 30, 40, 50, 60, 70, 80];
+  const PCTS = [20, 30, 40, 50, 60, 70, 80, 90, 100];
   const pctBtn = (id) => (S.has.cost ? `<button type="button" class="pct-b" data-pct="${id}" title="Foiz qo'shib narx chiqarish">%</button>` : "");
   const pctPrice = (cost, pct) => Math.ceil((Number(cost) * (100 + pct)) / 10000) * 100; // 100 so'mgacha yuqoriga yaxlitlanadi
   // O'z narxi yoki o'z tan narxi bor turlar ham shu foiz bilan hisoblanadi, qolganlari asosiy narxni oladi
